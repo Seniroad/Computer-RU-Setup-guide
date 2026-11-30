@@ -1,0 +1,1615 @@
+Timer resolution - kernel instruction excerpts and public PDB fields
+ntoskrnl.exe 10.0.26100.9549, x64
+SHA-256: ca0c17444fdd7b8a090c30fd28dc3f3caa2493472538f11a92542981c086a13b
+Preferred ImageBase: 0x140000000
+PE CodeView PDB GUID: 0B343933-8F40-DDCD-568A-30E465A9576B, requested Age 1
+Microsoft public PDB GUID: 0B343933-8F40-DDCD-568A-30E465A9576B, reported Age 6
+The public PDB was re-fetched from the exact GUID+Age symbol-server URL; it is byte-identical to the analyzed PDB.
+PDB SHA-256: 3079f6512406f9acaf4f877ae012db2c7da1c926616d4221a006db6b7343d447
+Symbol URL: https://msdl.microsoft.com/download/symbols/ntkrnlmp.pdb/0B3439338F40DDCD568A30E465A9576B1/ntkrnlmp.pdb
+Tools: LLVM 22.1.6 llvm-objdump and llvm-pdbutil; PE/PDB mapping with Python stdlib.
+Addresses are preferred image VAs/RVAs, not live kernel addresses.
+Pseudocode in the article is an analyst reconstruction from these instructions, not recovered original C.
+Nearest public PDB labels were added to references; a nearest label is not a complete function-body guarantee.
+Only selected ranges are included. Cold fragments, indirect calls and other paths can lie outside them.
+REA/Ghidra full-kernel auto-analysis timed out; no Ghidra decompilation is claimed.
+
+Read-only NtQueryTimerResolution observation, 2026-11-15T15:47:21Z:
+NTSTATUS=0; first output=156250 (15.625 ms); second=5000 (0.5 ms); third=156250 (15.625 ms).
+No timer resolution or registry setting was changed for this observation.
+
+Selected public PDB symbols (RVA):
+0x009bdce0 NtSetTimerResolution
+0x00a6c830 NtQueryTimerResolution
+0x0038a5d0 ExpUpdateTimerResolution
+0x004a0740 ExSetTimerResolution
+0x004b2c68 ExCleanTimerResolutionRequest
+0x00303de0 PsTimerResolutionActive
+0x0088f440 NtDelayExecution
+0x0024b140 KeDelayExecutionThread
+0x0024fbd0 KiCommitThreadWait
+0x00274ed8 KiComputeDueTime
+0x009be2f0 PspSetProcessTimerResolutionPolicy
+0x009be30c ExUpdateTimerResolutionPolicy
+0x00fc6c4c KiGlobalTimerResolutionRequests
+0x00fc6aa0 KeMaximumIncrement
+0x00fc6b3c KeMinimumIncrement
+0x00fc6b7c KeTimeIncrement
+0x00fc6bb8 KePseudoHrTimeIncrement
+0x00fc6bec KeNonHrTimeIncrement
+0x00efef20 ExpTimerResolutionListHead
+0x00efef18 ExpKernelRequestedTimerResolution
+0x00c82540 CmControlVector
+
+Registry mapping in CmControlVector:
+Record VA 0x140c83c80:
+0x140c899c0: Session Manager\Kernel
+0x140c8ada0: GlobalTimerResolutionRequests
+Destination: 0x140fc6c4c = KiGlobalTimerResolutionRequests
+Raw record QWORDs: 0x140c899c0, 0x140c8ada0, 0x140fc6c4c, 0x0, 0x0, 0x0
+
+PDB type excerpt: 0x134E | LF_BITFIELD
+            type = 0x0022 (unsigned long), bit offset = 11, # bits = 1
+   0x134E | LF_BITFIELD [size = 12]
+            type = 0x0022 (unsigned long), bit offset = 12, # bits = 1
+   0x134F | LF_BITFIELD [size = 12]
+            type = 0x0022 (unsigned long), bit offset = 13, # bits = 1
+   0x1350 | LF_BITFIELD [size = 12]
+            type = 0x0022 (unsigned long), bit offset = 14, # bits = 1
+
+PDB type excerpt: 0x19D3 | LF_BITFIELD
+            type = 0x0022 (unsigned long), bit offset = 25, # bits = 1
+   0x19D3 | LF_BITFIELD [size = 12]
+            type = 0x0022 (unsigned long), bit offset = 26, # bits = 1
+   0x19D4 | LF_BITFIELD [size = 12]
+            type = 0x0022 (unsigned long), bit offset = 27, # bits = 5
+   0x19D5 | LF_FIELDLIST [size = 292]
+            - LF_MEMBER [name = `Value`, Type = 0x0022 (unsigned long), offset = 0, attrs = public]
+
+PDB type excerpt: 0x19DE | LF_BITFIELD
+            type = 0x0022 (unsigned long), bit offset = 30, # bits = 1
+   0x19DE | LF_BITFIELD [size = 12]
+            type = 0x0022 (unsigned long), bit offset = 31, # bits = 1
+   0x19DF | LF_FIELDLIST [size = 220]
+            - LF_MEMBER [name = `Value`, Type = 0x0022 (unsigned long), offset = 0, attrs = public]
+            - LF_MEMBER [name = `IOC`, Type = 0x1247, offset = 0, attrs = public]
+            - LF_MEMBER [name = `DZC`, Type = 0x1248, offset = 0, attrs = public]
+
+PDB type excerpt: name = `SetTimerResolution`
+            - LF_MEMBER [name = `AddressSpaceInitialized`, Type = 0x1C44, offset = 500, attrs = public]
+            - LF_MEMBER [name = `SetTimerResolution`, Type = 0x134E, offset = 500, attrs = public]
+            - LF_MEMBER [name = `BreakOnTermination`, Type = 0x134F, offset = 500, attrs = public]
+            - LF_MEMBER [name = `DeprioritizeViews`, Type = 0x1350, offset = 500, attrs = public]
+            - LF_MEMBER [name = `WriteWatch`, Type = 0x1351, offset = 500, attrs = public]
+            - LF_MEMBER [name = `ProcessInSession`, Type = 0x1352, offset = 500, attrs = public]
+            - LF_MEMBER [name = `OverrideAddressSpace`, Type = 0x1353, offset = 500, attrs = public]
+
+PDB type excerpt: name = `SetTimerResolutionLink`
+            - LF_MEMBER [name = `ProcessSelfDelete`, Type = 0x19DD, offset = 500, attrs = public]
+            - LF_MEMBER [name = `SetTimerResolutionLink`, Type = 0x19DE, offset = 500, attrs = public]
+            - LF_MEMBER [name = `CreateTime`, Type = 0x10A9, offset = 504, attrs = public]
+            - LF_MEMBER [name = `ProcessQuotaUsage`, Type = 0x1209, offset = 512, attrs = public]
+            - LF_MEMBER [name = `ProcessQuotaPeak`, Type = 0x1209, offset = 528, attrs = public]
+            - LF_MEMBER [name = `PeakVirtualSize`, Type = 0x0023 (unsigned __int64), offset = 544, attrs = public]
+            - LF_MEMBER [name = `VirtualSize`, Type = 0x0023 (unsigned __int64), offset = 552, attrs = public]
+
+PDB type excerpt: name = `TimerResolutionLink`
+            - LF_MEMBER [name = `AlpcContext`, Type = 0x1C53, offset = 1408, attrs = public]
+            - LF_MEMBER [name = `TimerResolutionLink`, Type = 0x1069, offset = 1440, attrs = public]
+            - LF_MEMBER [name = `TimerResolutionStackRecord`, Type = 0x1C55, offset = 1456, attrs = public]
+            - LF_MEMBER [name = `RequestedTimerResolution`, Type = 0x0022 (unsigned long), offset = 1464, attrs = public]
+            - LF_MEMBER [name = `SmallestTimerResolution`, Type = 0x0022 (unsigned long), offset = 1468, attrs = public]
+            - LF_MEMBER [name = `ExitTime`, Type = 0x10A9, offset = 1472, attrs = public]
+            - LF_MEMBER [name = `InvertedFunctionTable`, Type = 0x1C57, offset = 1480, attrs = public]
+
+PDB type excerpt: name = `TimerResolutionIgnore`
+            - LF_MEMBER [name = `AltSyscall`, Type = 0x19D2, offset = 1532, attrs = public]
+            - LF_MEMBER [name = `TimerResolutionIgnore`, Type = 0x19D3, offset = 1532, attrs = public]
+            - LF_MEMBER [name = `DisallowUserTerminate`, Type = 0x19DA, offset = 1532, attrs = public]
+            - LF_MEMBER [name = `EnableProcessRemoteExecProtectVmLogging`, Type = 0x19DB, offset = 1532, attrs = public]
+            - LF_MEMBER [name = `EnableProcessLocalExecProtectVmLogging`, Type = 0x19DC, offset = 1532, attrs = public]
+            - LF_MEMBER [name = `MemoryCompressionProcess`, Type = 0x19DD, offset = 1532, attrs = public]
+            - LF_MEMBER [name = `EnableProcessImpersonationLogging`, Type = 0x19DE, offset = 1532, attrs = public]
+
+PDB type excerpt: 0x389A | LF_FIELDLIST
+            options: has unique name, sizeof 8
+   0x389A | LF_FIELDLIST [size = 148]
+            - LF_MEMBER [name = `Header`, Type = 0x10E1, offset = 0, attrs = public]
+            - LF_MEMBER [name = `DueTime`, Type = 0x10AE, offset = 24, attrs = public]
+            - LF_MEMBER [name = `TimerListEntry`, Type = 0x1069, offset = 32, attrs = public]
+            - LF_MEMBER [name = `Dpc`, Type = 0x11AD, offset = 48, attrs = public]
+            - LF_MEMBER [name = `Processor`, Type = 0x0021 (unsigned short), offset = 56, attrs = public]
+            - LF_MEMBER [name = `TimerType`, Type = 0x0021 (unsigned short), offset = 58, attrs = public]
+            - LF_MEMBER [name = `Period`, Type = 0x0022 (unsigned long), offset = 60, attrs = public]
+   0x389B | LF_STRUCTURE [size = 44] `_KTIMER`
+
+NtSetTimerResolution: RVA 0x9bdce0..0x9bdfe4 (exclusive end)
+1409bdce0: 48 89 5c 24 08              	mov	qword ptr [rsp + 0x8], rbx
+1409bdce5: 48 89 74 24 10              	mov	qword ptr [rsp + 0x10], rsi
+1409bdcea: 57                          	push	rdi
+1409bdceb: 41 54                       	push	r12
+1409bdced: 41 55                       	push	r13
+1409bdcef: 41 56                       	push	r14
+1409bdcf1: 41 57                       	push	r15
+1409bdcf3: 48 83 ec 40                 	sub	rsp, 0x40
+1409bdcf7: 49 8b f8                    	mov	rdi, r8
+1409bdcfa: 44 0f b6 f2                 	movzx	r14d, dl
+1409bdcfe: 44 8b e9                    	mov	r13d, ecx
+1409bdd01: 65 48 8b 04 25 88 01 00 00  	mov	rax, qword ptr gs:[0x188]
+1409bdd0a: 80 b8 32 02 00 00 00        	cmp	byte ptr [rax + 0x232], 0x0
+1409bdd11: 74 1e                       	je	0x1409bdd31 <NtSetTimerResolution+0x51>
+1409bdd13: 49 b9 00 00 ff ff ff 7f 00 00       	movabs	r9, 0x7fffffff0000
+1409bdd1d: 4d 3b c1                    	cmp	r8, r9
+1409bdd20: 4d 0f 42 c8                 	cmovb	r9, r8
+1409bdd24: 41 8b 01                    	mov	eax, dword ptr [r9]
+1409bdd27: 41 89 01                    	mov	dword ptr [r9], eax
+1409bdd2a: eb 05                       	jmp	0x1409bdd31 <NtSetTimerResolution+0x51>
+1409bdd2c: e9 57 01 00 00              	jmp	0x1409bde88 <NtSetTimerResolution+0x1a8>
+1409bdd31: 65 48 8b 1c 25 88 01 00 00  	mov	rbx, qword ptr gs:[0x188]
+1409bdd3a: 48 8b 9b b8 00 00 00        	mov	rbx, qword ptr [rbx + 0xb8]
+1409bdd41: c6 84 24 88 00 00 00 00     	mov	byte ptr [rsp + 0x88], 0x0
+1409bdd49: 45 33 e4                    	xor	r12d, r12d
+1409bdd4c: 44 89 64 24 24              	mov	dword ptr [rsp + 0x24], r12d
+1409bdd51: 65 48 8b 04 25 88 01 00 00  	mov	rax, qword ptr gs:[0x188]
+1409bdd5a: 66 ff 88 e4 01 00 00        	dec	word ptr [rax + 0x1e4]
+1409bdd61: 90                          	nop
+1409bdd62: 45 33 c0                    	xor	r8d, r8d
+1409bdd65: 33 d2                       	xor	edx, edx
+1409bdd67: 48 8d 0d 7a 10 54 00        	lea	rcx, [rip + 0x54107a]   # 0x140efede8 <ExpTimeRefreshLock>
+1409bdd6e: e8 ad 40 89 ff              	call	0x140251e20 <KeAbPreAcquire>
+1409bdd73: 48 8b f0                    	mov	rsi, rax
+1409bdd76: f0                          	lock
+1409bdd77: 48 0f ba 2d 68 10 54 00 00  	bts	qword ptr [rip + 0x541068], 0x0 # 0x140efede8 <ExpTimeRefreshLock>
+1409bdd80: 73 16                       	jae	0x1409bdd98 <NtSetTimerResolution+0xb8>
+1409bdd82: 4c 8d 05 5f 10 54 00        	lea	r8, [rip + 0x54105f]    # 0x140efede8 <ExpTimeRefreshLock>
+1409bdd89: 48 8b d0                    	mov	rdx, rax
+1409bdd8c: 48 8d 0d 55 10 54 00        	lea	rcx, [rip + 0x541055]   # 0x140efede8 <ExpTimeRefreshLock>
+1409bdd93: e8 e8 3a 89 ff              	call	0x140251880 <ExfAcquirePushLockExclusiveEx>
+1409bdd98: 48 85 f6                    	test	rsi, rsi
+1409bdd9b: 74 04                       	je	0x1409bdda1 <NtSetTimerResolution+0xc1>
+1409bdd9d: c6 46 0a 01                 	mov	byte ptr [rsi + 0xa], 0x1
+1409bdda1: 8b 35 d5 8d 60 00           	mov	esi, dword ptr [rip + 0x608dd5] # 0x140fc6b7c <KeTimeIncrement>
+1409bdda7: 0f 0d 8b f4 01 00 00        	prefetchw	byte ptr [rbx + 0x1f4]
+1409bddae: 8b 83 f4 01 00 00           	mov	eax, dword ptr [rbx + 0x1f4]
+1409bddb4: 45 84 f6                    	test	r14b, r14b
+1409bddb7: 0f 85 e4 00 00 00           	jne	0x1409bdea1 <NtSetTimerResolution+0x1c1>
+1409bddbd: 8b c8                       	mov	ecx, eax
+1409bddbf: 0f ba f1 0c                 	btr	ecx, 0xc
+1409bddc3: f0                          	lock
+1409bddc4: 0f b1 8b f4 01 00 00        	cmpxchg	dword ptr [rbx + 0x1f4], ecx
+1409bddcb: 75 f0                       	jne	0x1409bddbd <NtSetTimerResolution+0xdd>
+1409bddcd: 0f ba e0 0c                 	bt	eax, 0xc
+1409bddd1: 0f 83 d2 01 00 00           	jae	0x1409bdfa9 <NtSetTimerResolution+0x2c9>
+1409bddd7: ff 0d 2f c0 61 00           	dec	dword ptr [rip + 0x61c02f] # 0x140fd9e0c <ExpTimerResolutionCount>
+1409bdddd: 44 89 a3 b8 05 00 00        	mov	dword ptr [rbx + 0x5b8], r12d
+1409bdde4: 48 8b d3                    	mov	rdx, rbx
+1409bdde7: 33 c9                       	xor	ecx, ecx
+1409bdde9: e8 02 02 00 00              	call	0x1409bdff0 <PoTraceSystemTimerResolution>
+1409bddee: 45 33 c0                    	xor	r8d, r8d
+1409bddf1: 33 d2                       	xor	edx, edx
+1409bddf3: 33 c9                       	xor	ecx, ecx
+1409bddf5: e8 d6 c7 9c ff              	call	0x14038a5d0 <ExpUpdateTimerResolution>
+1409bddfa: 8b f0                       	mov	esi, eax
+1409bddfc: 48 8b cb                    	mov	rcx, rbx
+1409bddff: b8 b0 05 00 00              	mov	eax, 0x5b0
+1409bde04: 48 03 c3                    	add	rax, rbx
+1409bde07: 48 89 44 24 30              	mov	qword ptr [rsp + 0x30], rax
+1409bde0c: 48 c7 c0 ff ff ff ff        	mov	rax, -0x1
+1409bde13: f0                          	lock
+1409bde14: 48 0f c1 05 cc 0f 54 00     	xadd	qword ptr [rip + 0x540fcc], rax # 0x140efede8 <ExpTimeRefreshLock>
+1409bde1c: 24 06                       	and	al, 0x6
+1409bde1e: 3c 02                       	cmp	al, 0x2
+1409bde20: 0f 84 03 01 00 00           	je	0x1409bdf29 <NtSetTimerResolution+0x249>
+1409bde26: 48 8d 0d bb 0f 54 00        	lea	rcx, [rip + 0x540fbb]   # 0x140efede8 <ExpTimeRefreshLock>
+1409bde2d: e8 9e 57 99 ff              	call	0x1403535d0 <KeAbPostRelease>
+1409bde32: 65 48 8b 0c 25 88 01 00 00  	mov	rcx, qword ptr gs:[0x188]
+1409bde3b: e8 a0 2d 8e ff              	call	0x1402a0be0 <KeLeaveCriticalRegionThread>
+1409bde40: 45 33 f6                    	xor	r14d, r14d
+1409bde43: 45 33 ff                    	xor	r15d, r15d
+1409bde46: 44 38 b4 24 88 00 00 00     	cmp	byte ptr [rsp + 0x88], r14b
+1409bde4e: 0f 85 f0 00 00 00           	jne	0x1409bdf44 <NtSetTimerResolution+0x264>
+1409bde54: 4d 85 f6                    	test	r14, r14
+1409bde57: 0f 85 5c 01 00 00           	jne	0x1409bdfb9 <NtSetTimerResolution+0x2d9>
+1409bde5d: 4d 85 ff                    	test	r15, r15
+1409bde60: 0f 85 65 01 00 00           	jne	0x1409bdfcb <NtSetTimerResolution+0x2eb>
+1409bde66: 65 48 8b 04 25 88 01 00 00  	mov	rax, qword ptr gs:[0x188]
+1409bde6f: 80 b8 32 02 00 00 00        	cmp	byte ptr [rax + 0x232], 0x0
+1409bde76: 0f 84 61 01 00 00           	je	0x1409bdfdd <NtSetTimerResolution+0x2fd>
+1409bde7c: 89 37                       	mov	dword ptr [rdi], esi
+1409bde7e: eb 05                       	jmp	0x1409bde85 <NtSetTimerResolution+0x1a5>
+1409bde80: 44 8b 64 24 24              	mov	r12d, dword ptr [rsp + 0x24]
+1409bde85: 41 8b c4                    	mov	eax, r12d
+1409bde88: 48 8b 5c 24 70              	mov	rbx, qword ptr [rsp + 0x70]
+1409bde8d: 48 8b 74 24 78              	mov	rsi, qword ptr [rsp + 0x78]
+1409bde92: 48 83 c4 40                 	add	rsp, 0x40
+1409bde96: 41 5f                       	pop	r15
+1409bde98: 41 5e                       	pop	r14
+1409bde9a: 41 5d                       	pop	r13
+1409bde9c: 41 5c                       	pop	r12
+1409bde9e: 5f                          	pop	rdi
+1409bde9f: c3                          	ret
+1409bdea0: cc                          	int3
+1409bdea1: 41 b6 01                    	mov	r14b, 0x1
+1409bdea4: 8b c8                       	mov	ecx, eax
+1409bdea6: 81 c9 00 10 00 80           	or	ecx, 0x80001000
+1409bdeac: f0                          	lock
+1409bdead: 0f b1 8b f4 01 00 00        	cmpxchg	dword ptr [rbx + 0x1f4], ecx
+1409bdeb4: 75 ee                       	jne	0x1409bdea4 <NtSetTimerResolution+0x1c4>
+1409bdeb6: 8b f0                       	mov	esi, eax
+1409bdeb8: 85 c0                       	test	eax, eax
+1409bdeba: 78 08                       	js	0x1409bdec4 <NtSetTimerResolution+0x1e4>
+1409bdebc: 48 8b cb                    	mov	rcx, rbx
+1409bdebf: e8 e4 59 af ff              	call	0x1404b38a8 <ExpInsertTimerResolutionEntry>
+1409bdec4: 0f ba e6 0c                 	bt	esi, 0xc
+1409bdec8: 0f 82 b8 00 00 00           	jb	0x1409bdf86 <NtSetTimerResolution+0x2a6>
+1409bdece: ff 05 38 bf 61 00           	inc	dword ptr [rip + 0x61bf38] # 0x140fd9e0c <ExpTimerResolutionCount>
+1409bded4: 48 8b cb                    	mov	rcx, rbx
+1409bded7: b8 b8 05 00 00              	mov	eax, 0x5b8
+1409bdedc: 4c 39 a3 b0 05 00 00        	cmp	qword ptr [rbx + 0x5b0], r12
+1409bdee3: 74 55                       	je	0x1409bdf3a <NtSetTimerResolution+0x25a>
+1409bdee5: 44 3b ab bc 05 00 00        	cmp	r13d, dword ptr [rbx + 0x5bc]
+1409bdeec: 72 4c                       	jb	0x1409bdf3a <NtSetTimerResolution+0x25a>
+1409bdeee: 44 89 2c 01                 	mov	dword ptr [rcx + rax], r13d
+1409bdef2: 48 8b d3                    	mov	rdx, rbx
+1409bdef5: 33 c9                       	xor	ecx, ecx
+1409bdef7: e8 f4 00 00 00              	call	0x1409bdff0 <PoTraceSystemTimerResolution>
+1409bdefc: f7 83 fc 05 00 00 00 00 00 04       	test	dword ptr [rbx + 0x5fc], 0x4000000
+1409bdf06: 75 16                       	jne	0x1409bdf1e <NtSetTimerResolution+0x23e>
+1409bdf08: 45 33 c0                    	xor	r8d, r8d
+1409bdf0b: 41 8b d5                    	mov	edx, r13d
+1409bdf0e: 41 0f b6 ce                 	movzx	ecx, r14b
+1409bdf12: e8 b9 c6 9c ff              	call	0x14038a5d0 <ExpUpdateTimerResolution>
+1409bdf17: 8b f0                       	mov	esi, eax
+1409bdf19: e9 de fe ff ff              	jmp	0x1409bddfc <NtSetTimerResolution+0x11c>
+1409bdf1e: 8b 35 94 8c 60 00           	mov	esi, dword ptr [rip + 0x608c94] # 0x140fc6bb8 <KePseudoHrTimeIncrement>
+1409bdf24: e9 d3 fe ff ff              	jmp	0x1409bddfc <NtSetTimerResolution+0x11c>
+1409bdf29: 48 8d 0d b8 0e 54 00        	lea	rcx, [rip + 0x540eb8]   # 0x140efede8 <ExpTimeRefreshLock>
+1409bdf30: e8 8b 9a 8e ff              	call	0x1402a79c0 <ExfTryToWakePushLock>
+1409bdf35: e9 ec fe ff ff              	jmp	0x1409bde26 <NtSetTimerResolution+0x146>
+1409bdf3a: c6 84 24 88 00 00 00 01     	mov	byte ptr [rsp + 0x88], 0x1
+1409bdf42: eb aa                       	jmp	0x1409bdeee <NtSetTimerResolution+0x20e>
+1409bdf44: e8 e7 04 00 00              	call	0x1409be430 <PoDiagCaptureUsermodeStack>
+1409bdf49: 4c 8b f8                    	mov	r15, rax
+1409bdf4c: 48 85 c0                    	test	rax, rax
+1409bdf4f: 0f 84 ff fe ff ff           	je	0x1409bde54 <NtSetTimerResolution+0x174>
+1409bdf55: e8 26 04 00 00              	call	0x1409be380 <ExAcquireTimeRefreshLockExclusive>
+1409bdf5a: 48 8b 44 24 30              	mov	rax, qword ptr [rsp + 0x30]
+1409bdf5f: 48 8b 00                    	mov	rax, qword ptr [rax]
+1409bdf62: 48 85 c0                    	test	rax, rax
+1409bdf65: 75 34                       	jne	0x1409bdf9b <NtSetTimerResolution+0x2bb>
+1409bdf67: 4c 0f 45 f0                 	cmovne	r14, rax
+1409bdf6b: 44 89 ab bc 05 00 00        	mov	dword ptr [rbx + 0x5bc], r13d
+1409bdf72: 4c 89 bb b0 05 00 00        	mov	qword ptr [rbx + 0x5b0], r15
+1409bdf79: 45 33 ff                    	xor	r15d, r15d
+1409bdf7c: e8 63 04 00 00              	call	0x1409be3e4 <ExReleaseTimeRefreshLockExclusive>
+1409bdf81: e9 ce fe ff ff              	jmp	0x1409bde54 <NtSetTimerResolution+0x174>
+1409bdf86: 44 3b ab b8 05 00 00        	cmp	r13d, dword ptr [rbx + 0x5b8]
+1409bdf8d: 0f 86 41 ff ff ff           	jbe	0x1409bded4 <NtSetTimerResolution+0x1f4>
+1409bdf93: 45 32 f6                    	xor	r14b, r14b
+1409bdf96: e9 39 ff ff ff              	jmp	0x1409bded4 <NtSetTimerResolution+0x1f4>
+1409bdf9b: 44 3b ab bc 05 00 00        	cmp	r13d, dword ptr [rbx + 0x5bc]
+1409bdfa2: 73 d8                       	jae	0x1409bdf7c <NtSetTimerResolution+0x29c>
+1409bdfa4: 48 85 c0                    	test	rax, rax
+1409bdfa7: eb be                       	jmp	0x1409bdf67 <NtSetTimerResolution+0x287>
+1409bdfa9: 41 bc 45 02 00 c0           	mov	r12d, 0xc0000245
+1409bdfaf: 44 89 64 24 24              	mov	dword ptr [rsp + 0x24], r12d
+1409bdfb4: e9 43 fe ff ff              	jmp	0x1409bddfc <NtSetTimerResolution+0x11c>
+1409bdfb9: ba 54 56 45 50              	mov	edx, 0x50455654
+1409bdfbe: 49 8b ce                    	mov	rcx, r14
+1409bdfc1: e8 aa 38 1c 00              	call	0x140b81870 <ExFreePoolWithTag>
+1409bdfc6: e9 92 fe ff ff              	jmp	0x1409bde5d <NtSetTimerResolution+0x17d>
+1409bdfcb: ba 54 56 45 50              	mov	edx, 0x50455654
+1409bdfd0: 49 8b cf                    	mov	rcx, r15
+1409bdfd3: e8 98 38 1c 00              	call	0x140b81870 <ExFreePoolWithTag>
+1409bdfd8: e9 89 fe ff ff              	jmp	0x1409bde66 <NtSetTimerResolution+0x186>
+1409bdfdd: 89 37                       	mov	dword ptr [rdi], esi
+1409bdfdf: e9 a1 fe ff ff              	jmp	0x1409bde85 <NtSetTimerResolution+0x1a5>
+
+NtQueryTimerResolution: RVA 0xa6c830..0xa6c8c2 (exclusive end)
+140a6c830: 48 83 ec 18                 	sub	rsp, 0x18
+140a6c834: 4d 8b d0                    	mov	r10, r8
+140a6c837: 4c 8b d9                    	mov	r11, rcx
+140a6c83a: 65 48 8b 04 25 88 01 00 00  	mov	rax, qword ptr gs:[0x188]
+140a6c843: 80 b8 32 02 00 00 00        	cmp	byte ptr [rax + 0x232], 0x0
+140a6c84a: 74 5b                       	je	0x140a6c8a7 <NtQueryTimerResolution+0x77>
+140a6c84c: 49 b9 00 00 ff ff ff 7f 00 00       	movabs	r9, 0x7fffffff0000
+140a6c856: 4d 8b c1                    	mov	r8, r9
+140a6c859: 49 3b c9                    	cmp	rcx, r9
+140a6c85c: 4c 0f 42 c1                 	cmovb	r8, rcx
+140a6c860: 41 8b 00                    	mov	eax, dword ptr [r8]
+140a6c863: 41 89 00                    	mov	dword ptr [r8], eax
+140a6c866: 49 8b c9                    	mov	rcx, r9
+140a6c869: 49 3b d1                    	cmp	rdx, r9
+140a6c86c: 48 0f 42 ca                 	cmovb	rcx, rdx
+140a6c870: 8b 01                       	mov	eax, dword ptr [rcx]
+140a6c872: 89 01                       	mov	dword ptr [rcx], eax
+140a6c874: 4d 3b d1                    	cmp	r10, r9
+140a6c877: 4d 0f 42 ca                 	cmovb	r9, r10
+140a6c87b: 41 8b 01                    	mov	eax, dword ptr [r9]
+140a6c87e: 41 89 01                    	mov	dword ptr [r9], eax
+140a6c881: 8b 05 19 a2 55 00           	mov	eax, dword ptr [rip + 0x55a219] # 0x140fc6aa0 <KeMaximumIncrement>
+140a6c887: 41 89 03                    	mov	dword ptr [r11], eax
+140a6c88a: 8b 05 ac a2 55 00           	mov	eax, dword ptr [rip + 0x55a2ac] # 0x140fc6b3c <KeMinimumIncrement>
+140a6c890: 89 02                       	mov	dword ptr [rdx], eax
+140a6c892: 8b 05 20 a3 55 00           	mov	eax, dword ptr [rip + 0x55a320] # 0x140fc6bb8 <KePseudoHrTimeIncrement>
+140a6c898: 41 89 02                    	mov	dword ptr [r10], eax
+140a6c89b: eb 02                       	jmp	0x140a6c89f <NtQueryTimerResolution+0x6f>
+140a6c89d: eb 02                       	jmp	0x140a6c8a1 <NtQueryTimerResolution+0x71>
+140a6c89f: 33 c0                       	xor	eax, eax
+140a6c8a1: 48 83 c4 18                 	add	rsp, 0x18
+140a6c8a5: c3                          	ret
+140a6c8a6: cc                          	int3
+140a6c8a7: 8b 05 f3 a1 55 00           	mov	eax, dword ptr [rip + 0x55a1f3] # 0x140fc6aa0 <KeMaximumIncrement>
+140a6c8ad: 89 01                       	mov	dword ptr [rcx], eax
+140a6c8af: 8b 05 87 a2 55 00           	mov	eax, dword ptr [rip + 0x55a287] # 0x140fc6b3c <KeMinimumIncrement>
+140a6c8b5: 89 02                       	mov	dword ptr [rdx], eax
+140a6c8b7: 8b 05 fb a2 55 00           	mov	eax, dword ptr [rip + 0x55a2fb] # 0x140fc6bb8 <KePseudoHrTimeIncrement>
+140a6c8bd: 41 89 00                    	mov	dword ptr [r8], eax
+140a6c8c0: eb dd                       	jmp	0x140a6c89f <NtQueryTimerResolution+0x6f>
+
+ExpUpdateTimerResolution: RVA 0x38a5d0..0x38a806 (exclusive end)
+14038a5d0: 48 89 5c 24 08              	mov	qword ptr [rsp + 0x8], rbx
+14038a5d5: 89 54 24 10                 	mov	dword ptr [rsp + 0x10], edx
+14038a5d9: 57                          	push	rdi
+14038a5da: 48 83 ec 20                 	sub	rsp, 0x20
+14038a5de: 44 8b ca                    	mov	r9d, edx
+14038a5e1: 0f b6 d9                    	movzx	ebx, cl
+14038a5e4: 4d 85 c0                    	test	r8, r8
+14038a5e7: 0f 85 ec 01 00 00           	jne	0x14038a7d9 <ExpUpdateTimerResolution+0x209>
+14038a5ed: 44 0f 20 c7                 	mov	rdi, cr8
+14038a5f1: b8 02 00 00 00              	mov	eax, 0x2
+14038a5f6: 44 0f 22 c0                 	mov	cr8, rax
+14038a5fa: 44 39 05 1f c7 c3 00        	cmp	dword ptr [rip + 0xc3c71f], r8d # 0x140fc6d20 <KiIrqlFlags>
+14038a601: 0f 85 3f 01 00 00           	jne	0x14038a746 <ExpUpdateTimerResolution+0x176>
+14038a607: f6 05 f8 c4 c3 00 21        	test	byte ptr [rip + 0xc3c4f8], 0x21 # 0x140fc6b06 <PerfGlobalGroupMask+0x6>
+14038a60e: 0f 84 f2 00 00 00           	je	0x14038a706 <ExpUpdateTimerResolution+0x136>
+14038a614: 8b 05 d6 36 b8 00           	mov	eax, dword ptr [rip + 0xb836d6] # 0x140f0dcf0 <PopHibernateInProgress>
+14038a61a: 85 c0                       	test	eax, eax
+14038a61c: 0f 85 e4 00 00 00           	jne	0x14038a706 <ExpUpdateTimerResolution+0x136>
+14038a622: 48 8d 0d df 48 b7 00        	lea	rcx, [rip + 0xb748df]   # 0x140efef08 <ExpKernelResolutionLock>
+14038a629: e8 b2 fa eb ff              	call	0x14024a0e0 <KiAcquireSpinLockInstrumented>
+14038a62e: 44 8b 4c 24 38              	mov	r9d, dword ptr [rsp + 0x38]
+14038a633: 84 db                       	test	bl, bl
+14038a635: 0f 85 ec 00 00 00           	jne	0x14038a727 <ExpUpdateTimerResolution+0x157>
+14038a63b: 83 3d da 48 b7 00 00        	cmp	dword ptr [rip + 0xb748da], 0x0 # 0x140efef1c <ExpKernelResolutionCount>
+14038a642: 44 8b 0d 57 c4 c3 00        	mov	r9d, dword ptr [rip + 0xc3c457] # 0x140fc6aa0 <KeMaximumIncrement>
+14038a649: 44 89 4c 24 38              	mov	dword ptr [rsp + 0x38], r9d
+14038a64e: 0f 85 6a 01 00 00           	jne	0x14038a7be <ExpUpdateTimerResolution+0x1ee>
+14038a654: 48 8b 05 c5 48 b7 00        	mov	rax, qword ptr [rip + 0xb748c5] # 0x140efef20 <ExpTimerResolutionListHead>
+14038a65b: 4c 8d 05 be 48 b7 00        	lea	r8, [rip + 0xb748be]    # 0x140efef20 <ExpTimerResolutionListHead>
+14038a662: 49 3b c0                    	cmp	rax, r8
+14038a665: 74 1d                       	je	0x14038a684 <ExpUpdateTimerResolution+0xb4>
+14038a667: 66 0f 1f 84 00 00 00 00 00  	nop	word ptr [rax + rax]
+14038a670: f7 80 54 fc ff ff 00 10 00 00       	test	dword ptr [rax - 0x3ac], 0x1000
+14038a67a: 75 6d                       	jne	0x14038a6e9 <ExpUpdateTimerResolution+0x119>
+14038a67c: 48 8b 00                    	mov	rax, qword ptr [rax]
+14038a67f: 49 3b c0                    	cmp	rax, r8
+14038a682: 75 ec                       	jne	0x14038a670 <ExpUpdateTimerResolution+0xa0>
+14038a684: 8b 05 b2 c4 c3 00           	mov	eax, dword ptr [rip + 0xc3c4b2] # 0x140fc6b3c <KeMinimumIncrement>
+14038a68a: 44 3b c8                    	cmp	r9d, eax
+14038a68d: 73 07                       	jae	0x14038a696 <ExpUpdateTimerResolution+0xc6>
+14038a68f: 44 8b c8                    	mov	r9d, eax
+14038a692: 89 44 24 38                 	mov	dword ptr [rsp + 0x38], eax
+14038a696: 44 3b 0d 23 45 a8 00        	cmp	r9d, dword ptr [rip + 0xa84523] # 0x140e0ebc0 <ExpLastRequestedTime>
+14038a69d: 0f 85 b4 00 00 00           	jne	0x14038a757 <ExpUpdateTimerResolution+0x187>
+14038a6a3: f6 05 5c c4 c3 00 01        	test	byte ptr [rip + 0xc3c45c], 0x1 # 0x140fc6b06 <PerfGlobalGroupMask+0x6>
+14038a6aa: 0f 85 32 01 00 00           	jne	0x14038a7e2 <ExpUpdateTimerResolution+0x212>
+14038a6b0: f0                          	lock
+14038a6b1: 48 83 25 4f 48 b7 00 00     	and	qword ptr [rip + 0xb7484f], 0x0 # 0x140efef08 <ExpKernelResolutionLock>
+14038a6b9: 83 3d 60 c6 c3 00 00        	cmp	dword ptr [rip + 0xc3c660], 0x0 # 0x140fc6d20 <KiIrqlFlags>
+14038a6c0: 74 0d                       	je	0x14038a6cf <ExpUpdateTimerResolution+0xff>
+14038a6c2: 44 0f 20 c1                 	mov	rcx, cr8
+14038a6c6: 40 0f b6 d7                 	movzx	edx, dil
+14038a6ca: e8 39 af 16 00              	call	0x1404f5608 <KiLowerIrqlProcessIrqlFlags>
+14038a6cf: 40 0f b6 c7                 	movzx	eax, dil
+14038a6d3: 44 0f 22 c0                 	mov	cr8, rax
+14038a6d7: 8b 05 db c4 c3 00           	mov	eax, dword ptr [rip + 0xc3c4db] # 0x140fc6bb8 <KePseudoHrTimeIncrement>
+14038a6dd: 48 8b 5c 24 30              	mov	rbx, qword ptr [rsp + 0x30]
+14038a6e2: 48 83 c4 20                 	add	rsp, 0x20
+14038a6e6: 5f                          	pop	rdi
+14038a6e7: c3                          	ret
+14038a6e8: cc                          	int3
+14038a6e9: 8b 50 18                    	mov	edx, dword ptr [rax + 0x18]
+14038a6ec: 41 3b d1                    	cmp	edx, r9d
+14038a6ef: 73 8b                       	jae	0x14038a67c <ExpUpdateTimerResolution+0xac>
+14038a6f1: f7 40 5c 00 00 00 04        	test	dword ptr [rax + 0x5c], 0x4000000
+14038a6f8: 75 82                       	jne	0x14038a67c <ExpUpdateTimerResolution+0xac>
+14038a6fa: 44 8b ca                    	mov	r9d, edx
+14038a6fd: 89 54 24 38                 	mov	dword ptr [rsp + 0x38], edx
+14038a701: e9 76 ff ff ff              	jmp	0x14038a67c <ExpUpdateTimerResolution+0xac>
+14038a706: f0                          	lock
+14038a707: 48 0f ba 2d f8 47 b7 00 00  	bts	qword ptr [rip + 0xb747f8], 0x0 # 0x140efef08 <ExpKernelResolutionLock>
+14038a710: 0f 83 18 ff ff ff           	jae	0x14038a62e <ExpUpdateTimerResolution+0x5e>
+14038a716: 48 8d 0d eb 47 b7 00        	lea	rcx, [rip + 0xb747eb]   # 0x140efef08 <ExpKernelResolutionLock>
+14038a71d: e8 8e fa eb ff              	call	0x14024a1b0 <KxWaitForSpinLockAndAcquire>
+14038a722: e9 07 ff ff ff              	jmp	0x14038a62e <ExpUpdateTimerResolution+0x5e>
+14038a727: 44 3b 0d 92 44 a8 00        	cmp	r9d, dword ptr [rip + 0xa84492] # 0x140e0ebc0 <ExpLastRequestedTime>
+14038a72e: 0f 83 6f ff ff ff           	jae	0x14038a6a3 <ExpUpdateTimerResolution+0xd3>
+14038a734: 44 39 0d 65 c3 c3 00        	cmp	dword ptr [rip + 0xc3c365], r9d # 0x140fc6aa0 <KeMaximumIncrement>
+14038a73b: 0f 86 62 ff ff ff           	jbe	0x14038a6a3 <ExpUpdateTimerResolution+0xd3>
+14038a741: e9 3e ff ff ff              	jmp	0x14038a684 <ExpUpdateTimerResolution+0xb4>
+14038a746: 0f b6 d0                    	movzx	edx, al
+14038a749: 40 0f b6 cf                 	movzx	ecx, dil
+14038a74d: e8 1a af 16 00              	call	0x1404f566c <KiRaiseIrqlProcessIrqlFlags>
+14038a752: e9 b0 fe ff ff              	jmp	0x14038a607 <ExpUpdateTimerResolution+0x37>
+14038a757: 8b 1d 5b c4 c3 00           	mov	ebx, dword ptr [rip + 0xc3c45b] # 0x140fc6bb8 <KePseudoHrTimeIncrement>
+14038a75d: 48 8d 0d a4 47 b7 00        	lea	rcx, [rip + 0xb747a4]   # 0x140efef08 <ExpKernelResolutionLock>
+14038a764: 44 89 0d 55 44 a8 00        	mov	dword ptr [rip + 0xa84455], r9d # 0x140e0ebc0 <ExpLastRequestedTime>
+14038a76b: e8 f0 da eb ff              	call	0x140248260 <KxReleaseSpinLock>
+14038a770: 83 3d a9 c5 c3 00 00        	cmp	dword ptr [rip + 0xc3c5a9], 0x0 # 0x140fc6d20 <KiIrqlFlags>
+14038a777: 74 0d                       	je	0x14038a786 <ExpUpdateTimerResolution+0x1b6>
+14038a779: 44 0f 20 c1                 	mov	rcx, cr8
+14038a77d: 40 0f b6 d7                 	movzx	edx, dil
+14038a781: e8 82 ae 16 00              	call	0x1404f5608 <KiLowerIrqlProcessIrqlFlags>
+14038a786: 40 0f b6 c7                 	movzx	eax, dil
+14038a78a: 44 0f 22 c0                 	mov	cr8, rax
+14038a78e: 45 33 c0                    	xor	r8d, r8d
+14038a791: 48 8d 4c 24 38              	lea	rcx, [rsp + 0x38]
+14038a796: 33 d2                       	xor	edx, edx
+14038a798: e8 bf 74 00 00              	call	0x140391c5c <ExpUpdateTimerConfiguration>
+14038a79d: 8b 44 24 38                 	mov	eax, dword ptr [rsp + 0x38]
+14038a7a1: 3b d8                       	cmp	ebx, eax
+14038a7a3: 0f 84 34 ff ff ff           	je	0x14038a6dd <ExpUpdateTimerResolution+0x10d>
+14038a7a9: e8 5e 00 00 00              	call	0x14038a80c <PoTraceSystemTimerResolutionUpdate>
+14038a7ae: 8b 44 24 38                 	mov	eax, dword ptr [rsp + 0x38]
+14038a7b2: 48 8b 5c 24 30              	mov	rbx, qword ptr [rsp + 0x30]
+14038a7b7: 48 83 c4 20                 	add	rsp, 0x20
+14038a7bb: 5f                          	pop	rdi
+14038a7bc: c3                          	ret
+14038a7bd: cc                          	int3
+14038a7be: 8b 05 54 47 b7 00           	mov	eax, dword ptr [rip + 0xb74754] # 0x140efef18 <ExpKernelRequestedTimerResolution>
+14038a7c4: 41 3b c1                    	cmp	eax, r9d
+14038a7c7: 0f 83 87 fe ff ff           	jae	0x14038a654 <ExpUpdateTimerResolution+0x84>
+14038a7cd: 44 8b c8                    	mov	r9d, eax
+14038a7d0: 89 44 24 38                 	mov	dword ptr [rsp + 0x38], eax
+14038a7d4: e9 7b fe ff ff              	jmp	0x14038a654 <ExpUpdateTimerResolution+0x84>
+14038a7d9: 41 0f b6 38                 	movzx	edi, byte ptr [r8]
+14038a7dd: e9 51 fe ff ff              	jmp	0x14038a633 <ExpUpdateTimerResolution+0x63>
+14038a7e2: 8b 05 08 35 b8 00           	mov	eax, dword ptr [rip + 0xb83508] # 0x140f0dcf0 <PopHibernateInProgress>
+14038a7e8: 85 c0                       	test	eax, eax
+14038a7ea: 0f 85 c0 fe ff ff           	jne	0x14038a6b0 <ExpUpdateTimerResolution+0xe0>
+14038a7f0: 48 8b 54 24 28              	mov	rdx, qword ptr [rsp + 0x28]
+14038a7f5: 48 8d 0d 0c 47 b7 00        	lea	rcx, [rip + 0xb7470c]   # 0x140efef08 <ExpKernelResolutionLock>
+14038a7fc: e8 1f 18 00 00              	call	0x14038c020 <KiReleaseSpinLockInstrumented>
+14038a801: e9 b3 fe ff ff              	jmp	0x14038a6b9 <ExpUpdateTimerResolution+0xe9>
+
+PsTimerResolutionActive: RVA 0x303de0..0x303e00 (exclusive end)
+140303de0: f7 81 f4 01 00 00 00 10 00 00       	test	dword ptr [rcx + 0x1f4], 0x1000
+140303dea: 75 04                       	jne	0x140303df0 <PsTimerResolutionActive+0x10>
+140303dec: 32 c0                       	xor	al, al
+140303dee: c3                          	ret
+140303def: cc                          	int3
+140303df0: f7 81 fc 05 00 00 00 00 00 04       	test	dword ptr [rcx + 0x5fc], 0x4000000
+140303dfa: 75 f0                       	jne	0x140303dec <PsTimerResolutionActive+0xc>
+140303dfc: b0 01                       	mov	al, 0x1
+140303dfe: c3                          	ret
+140303dff: cc                          	int3
+
+NtDelayExecution: RVA 0x88f440..0x88f4a4 (exclusive end)
+14088f440: 48 83 ec 28                 	sub	rsp, 0x28
+14088f444: 44 0f b6 c9                 	movzx	r9d, cl
+14088f448: 65 48 8b 0c 25 88 01 00 00  	mov	rcx, qword ptr gs:[0x188]
+14088f451: 0f b6 89 32 02 00 00        	movzx	ecx, byte ptr [rcx + 0x232]
+14088f458: 84 c9                       	test	cl, cl
+14088f45a: 74 2c                       	je	0x14088f488 <NtDelayExecution+0x48>
+14088f45c: f6 c2 03                    	test	dl, 0x3
+14088f45f: 74 06                       	je	0x14088f467 <NtDelayExecution+0x27>
+14088f461: e8 ca 00 00 00              	call	0x14088f530 <ExRaiseDatatypeMisalignment>
+14088f466: cc                          	int3
+14088f467: 48 b8 00 00 ff ff ff 7f 00 00       	movabs	rax, 0x7fffffff0000
+14088f471: 48 3b d0                    	cmp	rdx, rax
+14088f474: 48 0f 42 c2                 	cmovb	rax, rdx
+14088f478: 90                          	nop
+14088f479: 0f b6 00                    	movzx	eax, byte ptr [rax]
+14088f47c: 48 8b 02                    	mov	rax, qword ptr [rdx]
+14088f47f: 48 89 44 24 40              	mov	qword ptr [rsp + 0x40], rax
+14088f484: eb 0a                       	jmp	0x14088f490 <NtDelayExecution+0x50>
+14088f486: eb 16                       	jmp	0x14088f49e <NtDelayExecution+0x5e>
+14088f488: 48 8b 02                    	mov	rax, qword ptr [rdx]
+14088f48b: 48 89 44 24 40              	mov	qword ptr [rsp + 0x40], rax
+14088f490: 4c 8d 44 24 40              	lea	r8, [rsp + 0x40]
+14088f495: 41 0f b6 d1                 	movzx	edx, r9b
+14088f499: e8 a2 bc 9b ff              	call	0x14024b140 <KeDelayExecutionThread>
+14088f49e: 48 83 c4 28                 	add	rsp, 0x28
+14088f4a2: c3                          	ret
+14088f4a3: cc                          	int3
+
+KeDelayExecutionThread - entry and adjacent code fragments: RVA 0x24b140..0x24bb70 (exclusive end)
+14024b140: 4c 89 44 24 18              	mov	qword ptr [rsp + 0x18], r8
+14024b145: 55                          	push	rbp
+14024b146: 57                          	push	rdi
+14024b147: 41 54                       	push	r12
+14024b149: 41 56                       	push	r14
+14024b14b: 48 83 ec 78                 	sub	rsp, 0x78
+14024b14f: 65 48 8b 3c 25 88 01 00 00  	mov	rdi, qword ptr gs:[0x188]
+14024b158: 4d 8b e0                    	mov	r12, r8
+14024b15b: 49 83 38 00                 	cmp	qword ptr [r8], 0x0
+14024b15f: 44 0f b6 f2                 	movzx	r14d, dl
+14024b163: 48 0f be e9                 	movsx	rbp, cl
+14024b167: 75 24                       	jne	0x14024b18d <KeDelayExecutionThread+0x4d>
+14024b169: 84 c9                       	test	cl, cl
+14024b16b: 74 20                       	je	0x14024b18d <KeDelayExecutionThread+0x4d>
+14024b16d: 84 d2                       	test	dl, dl
+14024b16f: 75 1c                       	jne	0x14024b18d <KeDelayExecutionThread+0x4d>
+14024b171: f6 87 c2 00 00 00 02        	test	byte ptr [rdi + 0xc2], 0x2
+14024b178: 75 13                       	jne	0x14024b18d <KeDelayExecutionThread+0x4d>
+14024b17a: 33 c9                       	xor	ecx, ecx
+14024b17c: e8 0f 0a 00 00              	call	0x14024bb90 <KeYieldExecution>
+14024b181: 48 83 c4 78                 	add	rsp, 0x78
+14024b185: 41 5e                       	pop	r14
+14024b187: 41 5c                       	pop	r12
+14024b189: 5f                          	pop	rdi
+14024b18a: 5d                          	pop	rbp
+14024b18b: c3                          	ret
+14024b18c: cc                          	int3
+14024b18d: 48 89 9c 24 a0 00 00 00     	mov	qword ptr [rsp + 0xa0], rbx
+14024b195: 48 89 74 24 70              	mov	qword ptr [rsp + 0x70], rsi
+14024b19a: 4c 89 7c 24 60              	mov	qword ptr [rsp + 0x60], r15
+14024b19f: 45 33 ff                    	xor	r15d, r15d
+14024b1a2: 0f ba 77 74 02              	btr	dword ptr [rdi + 0x74], 0x2
+14024b1a7: 41 8b df                    	mov	ebx, r15d
+14024b1aa: 4c 89 7c 24 58              	mov	qword ptr [rsp + 0x58], r15
+14024b1af: 0f 92 c0                    	setb	al
+14024b1b2: 89 5c 24 34                 	mov	dword ptr [rsp + 0x34], ebx
+14024b1b6: 41 8d 4f 02                 	lea	ecx, [r15 + 0x2]
+14024b1ba: 84 c0                       	test	al, al
+14024b1bc: 0f 85 0f 04 00 00           	jne	0x14024b5d1 <KeDelayExecutionThread+0x491>
+14024b1c2: 44 0f 20 c6                 	mov	rsi, cr8
+14024b1c6: 44 0f 22 c1                 	mov	cr8, rcx
+14024b1ca: 39 1d 50 bb d7 00           	cmp	dword ptr [rip + 0xd7bb50], ebx # 0x140fc6d20 <KiIrqlFlags>
+14024b1d0: 0f 85 08 03 00 00           	jne	0x14024b4de <KeDelayExecutionThread+0x39e>
+14024b1d6: 40 88 b7 86 01 00 00        	mov	byte ptr [rdi + 0x186], sil
+14024b1dd: 65 48 8b 34 25 20 00 00 00  	mov	rsi, qword ptr gs:[0x20]
+14024b1e6: 4c 89 6c 24 68              	mov	qword ptr [rsp + 0x68], r13
+14024b1eb: 80 7e 20 01                 	cmp	byte ptr [rsi + 0x20], 0x1
+14024b1ef: 77 2e                       	ja	0x14024b21f <KeDelayExecutionThread+0xdf>
+14024b1f1: 4c 39 be f8 38 00 00        	cmp	qword ptr [rsi + 0x38f8], r15
+14024b1f8: 0f 85 e0 06 00 00           	jne	0x14024b8de <KeDelayExecutionThread+0x79e>
+14024b1fe: 44 38 be e5 38 00 00        	cmp	byte ptr [rsi + 0x38e5], r15b
+14024b205: 0f 85 c5 07 00 00           	jne	0x14024b9d0 <KeDelayExecutionThread+0x890>
+14024b20b: 48 8b 96 e8 38 00 00        	mov	rdx, qword ptr [rsi + 0x38e8]
+14024b212: 48 3b 96 f0 38 00 00        	cmp	rdx, qword ptr [rsi + 0x38f0]
+14024b219: 0f 85 7f 02 00 00           	jne	0x14024b49e <KeDelayExecutionThread+0x35e>
+14024b21f: bb 01 00 00 00              	mov	ebx, 0x1
+14024b224: 45 39 7c 24 04              	cmp	dword ptr [r12 + 0x4], r15d
+14024b229: 0f 8c 37 02 00 00           	jl	0x14024b466 <KeDelayExecutionThread+0x326>
+14024b22f: 4d 8b 2c 24                 	mov	r13, qword ptr [r12]
+14024b233: 89 5c 24 30                 	mov	dword ptr [rsp + 0x30], ebx
+14024b237: 4c 89 6c 24 48              	mov	qword ptr [rsp + 0x48], r13
+14024b23c: 0f b6 8f 86 01 00 00        	movzx	ecx, byte ptr [rdi + 0x186]
+14024b243: 41 bc 02 00 00 00           	mov	r12d, 0x2
+14024b249: 88 8c 24 b8 00 00 00        	mov	byte ptr [rsp + 0xb8], cl
+14024b250: 44 0f b6 e9                 	movzx	r13d, cl
+14024b254: 4c 89 7c 24 50              	mov	qword ptr [rsp + 0x50], r15
+14024b259: 83 67 74 ef                 	and	dword ptr [rdi + 0x74], -0x11
+14024b25d: 44 88 7f 70                 	mov	byte ptr [rdi + 0x70], r15b
+14024b261: 40 88 af 87 01 00 00        	mov	byte ptr [rdi + 0x187], bpl
+14024b268: 45 84 f6                    	test	r14b, r14b
+14024b26b: 74 04                       	je	0x14024b271 <KeDelayExecutionThread+0x131>
+14024b26d: 83 4f 74 10                 	or	dword ptr [rdi + 0x74], 0x10
+14024b271: 41 8b f7                    	mov	esi, r15d
+14024b274: f0                          	lock
+14024b275: 48 0f ba 6f 40 00           	bts	qword ptr [rdi + 0x40], 0x0
+14024b27b: 73 1b                       	jae	0x14024b298 <KeDelayExecutionThread+0x158>
+14024b27d: ff c6                       	inc	esi
+14024b27f: 85 35 27 a0 d7 00           	test	dword ptr [rip + 0xd7a027], esi # 0x140fc52ac <HvlLongSpinCountMask>
+14024b285: 0f 84 1f 03 00 00           	je	0x14024b5aa <KeDelayExecutionThread+0x46a>
+14024b28b: f3 90                       	pause
+14024b28d: 48 8b 47 40                 	mov	rax, qword ptr [rdi + 0x40]
+14024b291: 48 85 c0                    	test	rax, rax
+14024b294: 74 de                       	je	0x14024b274 <KeDelayExecutionThread+0x134>
+14024b296: eb e5                       	jmp	0x14024b27d <KeDelayExecutionThread+0x13d>
+14024b298: 44 38 bf c1 00 00 00        	cmp	byte ptr [rdi + 0xc1], r15b
+14024b29f: 0f 85 b6 03 00 00           	jne	0x14024b65b <KeDelayExecutionThread+0x51b>
+14024b2a5: 8b 5c 24 34                 	mov	ebx, dword ptr [rsp + 0x34]
+14024b2a9: 4c 8b a4 24 b0 00 00 00     	mov	r12, qword ptr [rsp + 0xb0]
+14024b2b1: 4c 8b 6c 24 48              	mov	r13, qword ptr [rsp + 0x48]
+14024b2b6: 45 84 f6                    	test	r14b, r14b
+14024b2b9: 0f 85 72 01 00 00           	jne	0x14024b431 <KeDelayExecutionThread+0x2f1>
+14024b2bf: f6 87 c2 00 00 00 02        	test	byte ptr [rdi + 0xc2], 0x2
+14024b2c6: 74 64                       	je	0x14024b32c <KeDelayExecutionThread+0x1ec>
+14024b2c8: 40 84 ed                    	test	bpl, bpl
+14024b2cb: 74 5f                       	je	0x14024b32c <KeDelayExecutionThread+0x1ec>
+14024b2cd: be c0 00 00 00              	mov	esi, 0xc0
+14024b2d2: 4c 8d 4c 24 50              	lea	r9, [rsp + 0x50]
+14024b2d7: 41 b0 01                    	mov	r8b, 0x1
+14024b2da: 8b d3                       	mov	edx, ebx
+14024b2dc: 48 8b cf                    	mov	rcx, rdi
+14024b2df: e8 8c 6d 01 00              	call	0x140262070 <KiPerformWaitDeferredWork>
+14024b2e4: 4c 89 7f 40                 	mov	qword ptr [rdi + 0x40], r15
+14024b2e8: 85 c0                       	test	eax, eax
+14024b2ea: 0f 85 6e 05 00 00           	jne	0x14024b85e <KeDelayExecutionThread+0x71e>
+14024b2f0: 44 39 3d 29 ba d7 00        	cmp	dword ptr [rip + 0xd7ba29], r15d # 0x140fc6d20 <KiIrqlFlags>
+14024b2f7: 0f b6 9c 24 b8 00 00 00     	movzx	ebx, byte ptr [rsp + 0xb8]
+14024b2ff: 74 0c                       	je	0x14024b30d <KeDelayExecutionThread+0x1cd>
+14024b301: 44 0f 20 c1                 	mov	rcx, cr8
+14024b305: 0f b6 d3                    	movzx	edx, bl
+14024b308: e8 fb a2 2a 00              	call	0x1404f5608 <KiLowerIrqlProcessIrqlFlags>
+14024b30d: 0f b6 cb                    	movzx	ecx, bl
+14024b310: 44 0f 22 c1                 	mov	cr8, rcx
+14024b314: 8b c6                       	mov	eax, esi
+14024b316: e9 db 00 00 00              	jmp	0x14024b3f6 <KeDelayExecutionThread+0x2b6>
+14024b31b: 44 38 7f 72                 	cmp	byte ptr [rdi + 0x72], r15b
+14024b31f: 0f 85 75 05 00 00           	jne	0x14024b89a <KeDelayExecutionThread+0x75a>
+14024b325: 41 8b f7                    	mov	esi, r15d
+14024b328: 85 f6                       	test	esi, esi
+14024b32a: 75 a6                       	jne	0x14024b2d2 <KeDelayExecutionThread+0x192>
+14024b32c: 8b 54 24 30                 	mov	edx, dword ptr [rsp + 0x30]
+14024b330: 48 b8 20 03 00 00 80 f7 ff ff       	movabs	rax, -0x87ffffffce0
+14024b33a: c6 87 84 01 00 00 05        	mov	byte ptr [rdi + 0x184], 0x5
+14024b341: c6 87 83 02 00 00 04        	mov	byte ptr [rdi + 0x283], 0x4
+14024b348: 8b 00                       	mov	eax, dword ptr [rax]
+14024b34a: 89 87 b4 01 00 00           	mov	dword ptr [rdi + 0x1b4], eax
+14024b350: 49 8b c5                    	mov	rax, r13
+14024b353: 4c 89 7f 40                 	mov	qword ptr [rdi + 0x40], r15
+14024b357: 83 fa 02                    	cmp	edx, 0x2
+14024b35a: 0f 84 8f 01 00 00           	je	0x14024b4ef <KeDelayExecutionThread+0x3af>
+14024b360: 4d 85 ed                    	test	r13, r13
+14024b363: 0f 85 81 02 00 00           	jne	0x14024b5ea <KeDelayExecutionThread+0x4aa>
+14024b369: 65 48 8b 2c 25 20 00 00 00  	mov	rbp, qword ptr gs:[0x20]
+14024b372: c6 87 84 01 00 00 02        	mov	byte ptr [rdi + 0x184], 0x2
+14024b379: f0                          	lock
+14024b37a: 44 09 3c 24                 	or	dword ptr [rsp], r15d
+14024b37e: 48 8b 47 40                 	mov	rax, qword ptr [rdi + 0x40]
+14024b382: 48 85 c0                    	test	rax, rax
+14024b385: 74 16                       	je	0x14024b39d <KeDelayExecutionThread+0x25d>
+14024b387: 41 8b f7                    	mov	esi, r15d
+14024b38a: 66 0f 1f 44 00 00           	nop	word ptr [rax + rax]
+14024b390: f0                          	lock
+14024b391: 48 0f ba 6f 40 00           	bts	qword ptr [rdi + 0x40], 0x0
+14024b397: 72 79                       	jb	0x14024b412 <KeDelayExecutionThread+0x2d2>
+14024b399: 4c 89 7f 40                 	mov	qword ptr [rdi + 0x40], r15
+14024b39d: 4c 89 7c 24 40              	mov	qword ptr [rsp + 0x40], r15
+14024b3a2: 83 fb 02                    	cmp	ebx, 0x2
+14024b3a5: 0f 83 51 02 00 00           	jae	0x14024b5fc <KeDelayExecutionThread+0x4bc>
+14024b3ab: 0f b6 47 70                 	movzx	eax, byte ptr [rdi + 0x70]
+14024b3af: 83 e3 01                    	and	ebx, 0x1
+14024b3b2: a8 38                       	test	al, 0x38
+14024b3b4: 0f 85 c7 04 00 00           	jne	0x14024b881 <KeDelayExecutionThread+0x741>
+14024b3ba: 0f b6 bf 86 01 00 00        	movzx	edi, byte ptr [rdi + 0x186]
+14024b3c1: 85 db                       	test	ebx, ebx
+14024b3c3: 0f 85 7f 04 00 00           	jne	0x14024b848 <KeDelayExecutionThread+0x708>
+14024b3c9: 44 39 3d 50 b9 d7 00        	cmp	dword ptr [rip + 0xd7b950], r15d # 0x140fc6d20 <KiIrqlFlags>
+14024b3d0: 74 0d                       	je	0x14024b3df <KeDelayExecutionThread+0x29f>
+14024b3d2: 44 0f 20 c1                 	mov	rcx, cr8
+14024b3d6: 40 0f b6 d7                 	movzx	edx, dil
+14024b3da: e8 29 a2 2a 00              	call	0x1404f5608 <KiLowerIrqlProcessIrqlFlags>
+14024b3df: 44 0f 22 c7                 	mov	cr8, rdi
+14024b3e3: 4d 39 3c 24                 	cmp	qword ptr [r12], r15
+14024b3e7: 75 0a                       	jne	0x14024b3f3 <KeDelayExecutionThread+0x2b3>
+14024b3e9: 33 c9                       	xor	ecx, ecx
+14024b3eb: e8 a0 07 00 00              	call	0x14024bb90 <KeYieldExecution>
+14024b3f0: 44 8b f8                    	mov	r15d, eax
+14024b3f3: 41 8b c7                    	mov	eax, r15d
+14024b3f6: 4c 8b 6c 24 68              	mov	r13, qword ptr [rsp + 0x68]
+14024b3fb: 48 8b 74 24 70              	mov	rsi, qword ptr [rsp + 0x70]
+14024b400: 48 8b 9c 24 a0 00 00 00     	mov	rbx, qword ptr [rsp + 0xa0]
+14024b408: 4c 8b 7c 24 60              	mov	r15, qword ptr [rsp + 0x60]
+14024b40d: e9 6f fd ff ff              	jmp	0x14024b181 <KeDelayExecutionThread+0x41>
+14024b412: ff c6                       	inc	esi
+14024b414: 85 35 92 9e d7 00           	test	dword ptr [rip + 0xd79e92], esi # 0x140fc52ac <HvlLongSpinCountMask>
+14024b41a: 0f 84 98 02 00 00           	je	0x14024b6b8 <KeDelayExecutionThread+0x578>
+14024b420: f3 90                       	pause
+14024b422: 48 8b 47 40                 	mov	rax, qword ptr [rdi + 0x40]
+14024b426: 48 85 c0                    	test	rax, rax
+14024b429: 0f 84 61 ff ff ff           	je	0x14024b390 <KeDelayExecutionThread+0x250>
+14024b42f: eb e1                       	jmp	0x14024b412 <KeDelayExecutionThread+0x2d2>
+14024b431: 44 38 7c 3d 72              	cmp	byte ptr [rbp + rdi + 0x72], r15b
+14024b436: 0f 85 ca 02 00 00           	jne	0x14024b706 <KeDelayExecutionThread+0x5c6>
+14024b43c: 40 84 ed                    	test	bpl, bpl
+14024b43f: 0f 84 d6 fe ff ff           	je	0x14024b31b <KeDelayExecutionThread+0x1db>
+14024b445: 48 8d 87 a8 00 00 00        	lea	rax, [rdi + 0xa8]
+14024b44c: 48 39 00                    	cmp	qword ptr [rax], rax
+14024b44f: 0f 84 c6 fe ff ff           	je	0x14024b31b <KeDelayExecutionThread+0x1db>
+14024b455: 80 8f c2 00 00 00 02        	or	byte ptr [rdi + 0xc2], 0x2
+14024b45c: be c0 00 00 00              	mov	esi, 0xc0
+14024b461: e9 c2 fe ff ff              	jmp	0x14024b328 <KeDelayExecutionThread+0x1e8>
+14024b466: 48 8d 4c 24 58              	lea	rcx, [rsp + 0x58]
+14024b46b: e8 40 0c 00 00              	call	0x14024c0b0 <RtlGetInterruptTimePrecise>
+14024b470: 49 b8 b0 03 00 00 80 f7 ff ff       	movabs	r8, -0x87ffffffc50
+14024b47a: c7 44 24 30 02 00 00 00     	mov	dword ptr [rsp + 0x30], 0x2
+14024b482: 4c 8b e8                    	mov	r13, rax
+14024b485: 49 8b 08                    	mov	rcx, qword ptr [r8]
+14024b488: 4c 2b e9                    	sub	r13, rcx
+14024b48b: 48 8b 8f f8 00 00 00        	mov	rcx, qword ptr [rdi + 0xf8]
+14024b492: 49 03 0c 24                 	add	rcx, qword ptr [r12]
+14024b496: 4c 2b e9                    	sub	r13, rcx
+14024b499: e9 99 fd ff ff              	jmp	0x14024b237 <KeDelayExecutionThread+0xf7>
+14024b49e: 8b 4e 24                    	mov	ecx, dword ptr [rsi + 0x24]
+14024b4a1: 48 8d 05 d8 64 cc 00        	lea	rax, [rip + 0xcc64d8]   # 0x140f11980 <KiRcuData>
+14024b4a8: 48 c1 e1 05                 	shl	rcx, 0x5
+14024b4ac: 48 03 c8                    	add	rcx, rax
+14024b4af: 48 8b 41 08                 	mov	rax, qword ptr [rcx + 0x8]
+14024b4b3: 4c 8b 01                    	mov	r8, qword ptr [rcx]
+14024b4b6: 4c 85 40 38                 	test	qword ptr [rax + 0x38], r8
+14024b4ba: 0f 85 5f fd ff ff           	jne	0x14024b21f <KeDelayExecutionThread+0xdf>
+14024b4c0: e8 b7 12 00 00              	call	0x14024c77c <KiRcuReportQuiescentState>
+14024b4c5: 85 c0                       	test	eax, eax
+14024b4c7: 0f 84 52 fd ff ff           	je	0x14024b21f <KeDelayExecutionThread+0xdf>
+14024b4cd: 0f b6 8e e6 38 00 00        	movzx	ecx, byte ptr [rsi + 0x38e6]
+14024b4d4: e8 4f 14 00 00              	call	0x14024c928 <KiRcuFlushCompleted>
+14024b4d9: e9 41 fd ff ff              	jmp	0x14024b21f <KeDelayExecutionThread+0xdf>
+14024b4de: 0f b6 d1                    	movzx	edx, cl
+14024b4e1: 40 0f b6 ce                 	movzx	ecx, sil
+14024b4e5: e8 82 a1 2a 00              	call	0x1404f566c <KiRaiseIrqlProcessIrqlFlags>
+14024b4ea: e9 e7 fc ff ff              	jmp	0x14024b1d6 <KeDelayExecutionThread+0x96>
+14024b4ef: 48 b8 b0 03 00 00 80 f7 ff ff       	movabs	rax, -0x87ffffffc50
+14024b4f9: 48 b9 08 00 00 00 80 f7 ff ff       	movabs	rcx, -0x87ffffffff8
+14024b503: 48 8b 00                    	mov	rax, qword ptr [rax]
+14024b506: 48 8b 09                    	mov	rcx, qword ptr [rcx]
+14024b509: 48 2b 8f f8 00 00 00        	sub	rcx, qword ptr [rdi + 0xf8]
+14024b510: 8b 97 b8 03 00 00           	mov	edx, dword ptr [rdi + 0x3b8]
+14024b516: 48 2b c8                    	sub	rcx, rax
+14024b519: 49 8b c5                    	mov	rax, r13
+14024b51c: 44 38 bf 87 01 00 00        	cmp	byte ptr [rdi + 0x187], r15b
+14024b523: 74 23                       	je	0x14024b548 <KeDelayExecutionThread+0x408>
+14024b525: 44 39 bf e4 01 00 00        	cmp	dword ptr [rdi + 0x1e4], r15d
+14024b52c: 75 1a                       	jne	0x14024b548 <KeDelayExecutionThread+0x408>
+14024b52e: 44 38 bf 86 01 00 00        	cmp	byte ptr [rdi + 0x186], r15b
+14024b535: 75 11                       	jne	0x14024b548 <KeDelayExecutionThread+0x408>
+14024b537: 44 38 bf c0 00 00 00        	cmp	byte ptr [rdi + 0xc0], r15b
+14024b53e: 75 08                       	jne	0x14024b548 <KeDelayExecutionThread+0x408>
+14024b540: 85 d2                       	test	edx, edx
+14024b542: 74 04                       	je	0x14024b548 <KeDelayExecutionThread+0x408>
+14024b544: 4a 8d 04 2a                 	lea	rax, [rdx + r13]
+14024b548: 8b 54 24 30                 	mov	edx, dword ptr [rsp + 0x30]
+14024b54c: 48 3b c8                    	cmp	rcx, rax
+14024b54f: 0f 87 14 fe ff ff           	ja	0x14024b369 <KeDelayExecutionThread+0x229>
+14024b555: 44 8b c2                    	mov	r8d, edx
+14024b558: 48 c7 87 60 01 00 00 ff ff ff ff    	mov	qword ptr [rdi + 0x160], -0x1
+14024b563: c6 87 51 01 00 00 05        	mov	byte ptr [rdi + 0x151], 0x5
+14024b56a: 48 8d 97 40 01 00 00        	lea	rdx, [rdi + 0x140]
+14024b571: 4c 89 7c 24 28              	mov	qword ptr [rsp + 0x28], r15
+14024b576: 4d 8b cd                    	mov	r9, r13
+14024b579: 48 8b cf                    	mov	rcx, rdi
+14024b57c: c6 87 4b 02 00 00 01        	mov	byte ptr [rdi + 0x24b], 0x1
+14024b583: 89 5c 24 20                 	mov	dword ptr [rsp + 0x20], ebx
+14024b587: e8 44 46 00 00              	call	0x14024fbd0 <KiCommitThreadWait>
+14024b58c: 44 89 7c 24 34              	mov	dword ptr [rsp + 0x34], r15d
+14024b591: 3d 00 01 00 00              	cmp	eax, 0x100
+14024b596: 0f 84 43 01 00 00           	je	0x14024b6df <KeDelayExecutionThread+0x59f>
+14024b59c: 3d 02 01 00 00              	cmp	eax, 0x102
+14024b5a1: 44 0f 45 f8                 	cmovne	r15d, eax
+14024b5a5: e9 49 fe ff ff              	jmp	0x14024b3f3 <KeDelayExecutionThread+0x2b3>
+14024b5aa: 8b 05 08 b5 d7 00           	mov	eax, dword ptr [rip + 0xd7b508] # 0x140fc6ab8 <HvlEnlightenments>
+14024b5b0: a8 40                       	test	al, 0x40
+14024b5b2: 0f 84 d3 fc ff ff           	je	0x14024b28b <KeDelayExecutionThread+0x14b>
+14024b5b8: e8 33 fa 06 00              	call	0x1402baff0 <KiCheckVpBackingLongSpinWaitHypercall>
+14024b5bd: 84 c0                       	test	al, al
+14024b5bf: 0f 84 c6 fc ff ff           	je	0x14024b28b <KeDelayExecutionThread+0x14b>
+14024b5c5: 8b ce                       	mov	ecx, esi
+14024b5c7: e8 f4 f9 06 00              	call	0x1402bafc0 <HvlNotifyLongSpinWait>
+14024b5cc: e9 bc fc ff ff              	jmp	0x14024b28d <KeDelayExecutionThread+0x14d>
+14024b5d1: 0f ba 77 74 10              	btr	dword ptr [rdi + 0x74], 0x10
+14024b5d6: 0f 92 c3                    	setb	bl
+14024b5d9: 83 e3 01                    	and	ebx, 0x1
+14024b5dc: 03 db                       	add	ebx, ebx
+14024b5de: 83 cb 01                    	or	ebx, 0x1
+14024b5e1: 89 5c 24 34                 	mov	dword ptr [rsp + 0x34], ebx
+14024b5e5: e9 f3 fb ff ff              	jmp	0x14024b1dd <KeDelayExecutionThread+0x9d>
+14024b5ea: 48 b9 14 00 00 00 80 f7 ff ff       	movabs	rcx, -0x87fffffffec
+14024b5f4: 48 8b 09                    	mov	rcx, qword ptr [rcx]
+14024b5f7: e9 50 ff ff ff              	jmp	0x14024b54c <KeDelayExecutionThread+0x40c>
+14024b5fc: 41 8b f7                    	mov	esi, r15d
+14024b5ff: 90                          	nop
+14024b600: f0                          	lock
+14024b601: 48 0f ba 6f 40 00           	bts	qword ptr [rdi + 0x40], 0x0
+14024b607: 73 1b                       	jae	0x14024b624 <KeDelayExecutionThread+0x4e4>
+14024b609: ff c6                       	inc	esi
+14024b60b: 85 35 9b 9c d7 00           	test	dword ptr [rip + 0xd79c9b], esi # 0x140fc52ac <HvlLongSpinCountMask>
+14024b611: 0f 84 0a 02 00 00           	je	0x14024b821 <KeDelayExecutionThread+0x6e1>
+14024b617: f3 90                       	pause
+14024b619: 48 8b 47 40                 	mov	rax, qword ptr [rdi + 0x40]
+14024b61d: 48 85 c0                    	test	rax, rax
+14024b620: 74 de                       	je	0x14024b600 <KeDelayExecutionThread+0x4c0>
+14024b622: eb e5                       	jmp	0x14024b609 <KeDelayExecutionThread+0x4c9>
+14024b624: 48 0f be 97 1b 03 00 00     	movsx	rdx, byte ptr [rdi + 0x31b]
+14024b62c: 4c 8b c2                    	mov	r8, rdx
+14024b62f: 48 8d 0c 3a                 	lea	rcx, [rdx + rdi]
+14024b633: 0f b6 81 38 03 00 00        	movzx	eax, byte ptr [rcx + 0x338]
+14024b63a: 84 c0                       	test	al, al
+14024b63c: 0f 85 ec 00 00 00           	jne	0x14024b72e <KeDelayExecutionThread+0x5ee>
+14024b642: 41 b9 02 00 00 00           	mov	r9d, 0x2
+14024b648: 4c 89 7c 24 20              	mov	qword ptr [rsp + 0x20], r15
+14024b64d: 48 8b d7                    	mov	rdx, rdi
+14024b650: b9 57 01 00 00              	mov	ecx, 0x157
+14024b655: e8 76 1f 2b 00              	call	0x1404fd5d0 <KeBugCheckEx>
+14024b65a: cc                          	int3
+14024b65b: 66 44 39 bf e6 01 00 00     	cmp	word ptr [rdi + 0x1e6], r15w
+14024b663: 0f 85 3c fc ff ff           	jne	0x14024b2a5 <KeDelayExecutionThread+0x165>
+14024b669: 41 80 fd 01                 	cmp	r13b, 0x1
+14024b66d: 0f 83 32 fc ff ff           	jae	0x14024b2a5 <KeDelayExecutionThread+0x165>
+14024b673: 4c 89 7f 40                 	mov	qword ptr [rdi + 0x40], r15
+14024b677: 44 39 3d a2 b6 d7 00        	cmp	dword ptr [rip + 0xd7b6a2], r15d # 0x140fc6d20 <KiIrqlFlags>
+14024b67e: 74 0b                       	je	0x14024b68b <KeDelayExecutionThread+0x54b>
+14024b680: 44 0f 20 c1                 	mov	rcx, cr8
+14024b684: b2 01                       	mov	dl, 0x1
+14024b686: e8 7d 9f 2a 00              	call	0x1404f5608 <KiLowerIrqlProcessIrqlFlags>
+14024b68b: 44 0f 22 c3                 	mov	cr8, rbx
+14024b68f: 45 33 c0                    	xor	r8d, r8d
+14024b692: 33 d2                       	xor	edx, edx
+14024b694: 33 c9                       	xor	ecx, ecx
+14024b696: e8 75 74 04 00              	call	0x140292b10 <KiDeliverApc>
+14024b69b: 44 0f 20 c1                 	mov	rcx, cr8
+14024b69f: 45 0f 22 c4                 	mov	cr8, r12
+14024b6a3: 44 39 3d 76 b6 d7 00        	cmp	dword ptr [rip + 0xd7b676], r15d # 0x140fc6d20 <KiIrqlFlags>
+14024b6aa: 75 69                       	jne	0x14024b715 <KeDelayExecutionThread+0x5d5>
+14024b6ac: 44 88 af 86 01 00 00        	mov	byte ptr [rdi + 0x186], r13b
+14024b6b3: e9 a1 fb ff ff              	jmp	0x14024b259 <KeDelayExecutionThread+0x119>
+14024b6b8: 8b 05 fa b3 d7 00           	mov	eax, dword ptr [rip + 0xd7b3fa] # 0x140fc6ab8 <HvlEnlightenments>
+14024b6be: a8 40                       	test	al, 0x40
+14024b6c0: 0f 84 5a fd ff ff           	je	0x14024b420 <KeDelayExecutionThread+0x2e0>
+14024b6c6: e8 25 f9 06 00              	call	0x1402baff0 <KiCheckVpBackingLongSpinWaitHypercall>
+14024b6cb: 84 c0                       	test	al, al
+14024b6cd: 0f 84 4d fd ff ff           	je	0x14024b420 <KeDelayExecutionThread+0x2e0>
+14024b6d3: 8b ce                       	mov	ecx, esi
+14024b6d5: e8 e6 f8 06 00              	call	0x1402bafc0 <HvlNotifyLongSpinWait>
+14024b6da: e9 43 fd ff ff              	jmp	0x14024b422 <KeDelayExecutionThread+0x2e2>
+14024b6df: 44 0f 20 c6                 	mov	rsi, cr8
+14024b6e3: b8 02 00 00 00              	mov	eax, 0x2
+14024b6e8: 44 0f 22 c0                 	mov	cr8, rax
+14024b6ec: 44 39 3d 2d b6 d7 00        	cmp	dword ptr [rip + 0xd7b62d], r15d # 0x140fc6d20 <KiIrqlFlags>
+14024b6f3: 75 2b                       	jne	0x14024b720 <KeDelayExecutionThread+0x5e0>
+14024b6f5: 40 88 b7 86 01 00 00        	mov	byte ptr [rdi + 0x186], sil
+14024b6fc: bb 01 00 00 00              	mov	ebx, 0x1
+14024b701: e9 36 fb ff ff              	jmp	0x14024b23c <KeDelayExecutionThread+0xfc>
+14024b706: 44 88 7c 3d 72              	mov	byte ptr [rbp + rdi + 0x72], r15b
+14024b70b: be 01 01 00 00              	mov	esi, 0x101
+14024b710: e9 13 fc ff ff              	jmp	0x14024b328 <KeDelayExecutionThread+0x1e8>
+14024b715: 41 0f b6 d4                 	movzx	edx, r12b
+14024b719: e8 4e 9f 2a 00              	call	0x1404f566c <KiRaiseIrqlProcessIrqlFlags>
+14024b71e: eb 8c                       	jmp	0x14024b6ac <KeDelayExecutionThread+0x56c>
+14024b720: 0f b6 d0                    	movzx	edx, al
+14024b723: 40 0f b6 ce                 	movzx	ecx, sil
+14024b727: e8 40 9f 2a 00              	call	0x1404f566c <KiRaiseIrqlProcessIrqlFlags>
+14024b72c: eb c7                       	jmp	0x14024b6f5 <KeDelayExecutionThread+0x5b5>
+14024b72e: 2c 01                       	sub	al, 0x1
+14024b730: 88 81 38 03 00 00           	mov	byte ptr [rcx + 0x338], al
+14024b736: 0f 85 b6 00 00 00           	jne	0x14024b7f2 <KeDelayExecutionThread+0x6b2>
+14024b73c: 8b 87 58 03 00 00           	mov	eax, dword ptr [rdi + 0x358]
+14024b742: 8b ca                       	mov	ecx, edx
+14024b744: 0f bb d0                    	btc	eax, edx
+14024b747: ba 01 00 00 00              	mov	edx, 0x1
+14024b74c: d3 e2                       	shl	edx, cl
+14024b74e: 89 87 58 03 00 00           	mov	dword ptr [rdi + 0x358], eax
+14024b754: 3b c2                       	cmp	eax, edx
+14024b756: 0f 83 96 00 00 00           	jae	0x14024b7f2 <KeDelayExecutionThread+0x6b2>
+14024b75c: 80 bf c3 00 00 00 1f        	cmp	byte ptr [rdi + 0xc3], 0x1f
+14024b763: 0f 8f 89 00 00 00           	jg	0x14024b7f2 <KeDelayExecutionThread+0x6b2>
+14024b769: e8 c2 3f 2a 00              	call	0x1404ef730 <Feature_StackingDecayBoosts__private_IsEnabledNoReportingNoInline>
+14024b76e: 85 c0                       	test	eax, eax
+14024b770: 0f 84 8c 00 00 00           	je	0x14024b802 <KeDelayExecutionThread+0x6c2>
+14024b776: 44 0f be 87 33 02 00 00     	movsx	r8d, byte ptr [rdi + 0x233]
+14024b77e: 45 8b d0                    	mov	r10d, r8d
+14024b781: 45 8b c8                    	mov	r9d, r8d
+14024b784: 41 83 f8 10                 	cmp	r8d, 0x10
+14024b788: 7d 45                       	jge	0x14024b7cf <KeDelayExecutionThread+0x68f>
+14024b78a: 0f b6 8f 66 03 00 00        	movzx	ecx, byte ptr [rdi + 0x366]
+14024b791: 0f b7 97 06 02 00 00        	movzx	edx, word ptr [rdi + 0x206]
+14024b798: 8b c2                       	mov	eax, edx
+14024b79a: 83 e0 0f                    	and	eax, 0xf
+14024b79d: 41 03 c0                    	add	eax, r8d
+14024b7a0: 41 3b c1                    	cmp	eax, r9d
+14024b7a3: 44 8b c0                    	mov	r8d, eax
+14024b7a6: 41 8b c7                    	mov	eax, r15d
+14024b7a9: 45 0f 4e c1                 	cmovle	r8d, r9d
+14024b7ad: 84 c9                       	test	cl, cl
+14024b7af: 0f 4f c1                    	cmovg	eax, ecx
+14024b7b2: 0f be c0                    	movsx	eax, al
+14024b7b5: 44 03 c0                    	add	r8d, eax
+14024b7b8: 41 83 f8 10                 	cmp	r8d, 0x10
+14024b7bc: 0f 8d 99 03 00 00           	jge	0x14024bb5b <KeDelayExecutionThread+0xa1b>
+14024b7c2: c1 ea 04                    	shr	edx, 0x4
+14024b7c5: 0f b6 c2                    	movzx	eax, dl
+14024b7c8: 41 3b c0                    	cmp	eax, r8d
+14024b7cb: 44 0f 4f c0                 	cmovg	r8d, eax
+14024b7cf: 8b 87 58 03 00 00           	mov	eax, dword ptr [rdi + 0x358]
+14024b7d5: 85 c0                       	test	eax, eax
+14024b7d7: 75 38                       	jne	0x14024b811 <KeDelayExecutionThread+0x6d1>
+14024b7d9: 0f be 87 c3 00 00 00        	movsx	eax, byte ptr [rdi + 0xc3]
+14024b7e0: 44 3b c0                    	cmp	r8d, eax
+14024b7e3: 7d 0d                       	jge	0x14024b7f2 <KeDelayExecutionThread+0x6b2>
+14024b7e5: 48 8d 54 24 40              	lea	rdx, [rsp + 0x40]
+14024b7ea: 48 8b cf                    	mov	rcx, rdi
+14024b7ed: e8 76 72 01 00              	call	0x140262a68 <KiSetPriorityThread>
+14024b7f2: c6 87 1b 03 00 00 20        	mov	byte ptr [rdi + 0x31b], 0x20
+14024b7f9: 4c 89 7f 40                 	mov	qword ptr [rdi + 0x40], r15
+14024b7fd: e9 a9 fb ff ff              	jmp	0x14024b3ab <KeDelayExecutionThread+0x26b>
+14024b802: 33 d2                       	xor	edx, edx
+14024b804: 48 8b cf                    	mov	rcx, rdi
+14024b807: e8 20 ed 37 00              	call	0x1405ca52c <?KiComputeThreadPriorityNonStacking@@YAJPEAU_KTHREAD@@K@Z>
+14024b80c: 44 8b c0                    	mov	r8d, eax
+14024b80f: eb c8                       	jmp	0x14024b7d9 <KeDelayExecutionThread+0x699>
+14024b811: 0f bd c0                    	bsr	eax, eax
+14024b814: 44 3b c0                    	cmp	r8d, eax
+14024b817: 89 44 24 38                 	mov	dword ptr [rsp + 0x38], eax
+14024b81b: 44 0f 4c c0                 	cmovl	r8d, eax
+14024b81f: eb b8                       	jmp	0x14024b7d9 <KeDelayExecutionThread+0x699>
+14024b821: 8b 05 91 b2 d7 00           	mov	eax, dword ptr [rip + 0xd7b291] # 0x140fc6ab8 <HvlEnlightenments>
+14024b827: a8 40                       	test	al, 0x40
+14024b829: 0f 84 e8 fd ff ff           	je	0x14024b617 <KeDelayExecutionThread+0x4d7>
+14024b82f: e8 bc f7 06 00              	call	0x1402baff0 <KiCheckVpBackingLongSpinWaitHypercall>
+14024b834: 84 c0                       	test	al, al
+14024b836: 0f 84 db fd ff ff           	je	0x14024b617 <KeDelayExecutionThread+0x4d7>
+14024b83c: 8b ce                       	mov	ecx, esi
+14024b83e: e8 7d f7 06 00              	call	0x1402bafc0 <HvlNotifyLongSpinWait>
+14024b843: e9 d1 fd ff ff              	jmp	0x14024b619 <KeDelayExecutionThread+0x4d9>
+14024b848: 44 0f b6 c7                 	movzx	r8d, dil
+14024b84c: 48 8d 54 24 40              	lea	rdx, [rsp + 0x40]
+14024b851: 48 8b cd                    	mov	rcx, rbp
+14024b854: e8 97 6b 04 00              	call	0x1402923f0 <KiProcessDeferredReadyList>
+14024b859: e9 85 fb ff ff              	jmp	0x14024b3e3 <KeDelayExecutionThread+0x2a3>
+14024b85e: 65 48 8b 0c 25 20 00 00 00  	mov	rcx, qword ptr gs:[0x20]
+14024b867: 48 8d 54 24 50              	lea	rdx, [rsp + 0x50]
+14024b86c: 44 0f b6 84 24 b8 00 00 00  	movzx	r8d, byte ptr [rsp + 0xb8]
+14024b875: e8 76 6b 04 00              	call	0x1402923f0 <KiProcessDeferredReadyList>
+14024b87a: 8b c6                       	mov	eax, esi
+14024b87c: e9 75 fb ff ff              	jmp	0x14024b3f6 <KeDelayExecutionThread+0x2b6>
+14024b881: 48 8b cd                    	mov	rcx, rbp
+14024b884: a8 18                       	test	al, 0x18
+14024b886: 74 20                       	je	0x14024b8a8 <KeDelayExecutionThread+0x768>
+14024b888: 4c 8d 44 24 40              	lea	r8, [rsp + 0x40]
+14024b88d: 48 8b d7                    	mov	rdx, rdi
+14024b890: e8 f3 af 0b 00              	call	0x140306888 <KiSatisfyThreadWait+0x388>
+14024b895: e9 49 fb ff ff              	jmp	0x14024b3e3 <KeDelayExecutionThread+0x2a3>
+14024b89a: 44 88 7f 72                 	mov	byte ptr [rdi + 0x72], r15b
+14024b89e: be 01 01 00 00              	mov	esi, 0x101
+14024b8a3: e9 80 fa ff ff              	jmp	0x14024b328 <KeDelayExecutionThread+0x1e8>
+14024b8a8: 41 b0 01                    	mov	r8b, 0x1
+14024b8ab: 48 8d 54 24 40              	lea	rdx, [rsp + 0x40]
+14024b8b0: e8 3b 6b 04 00              	call	0x1402923f0 <KiProcessDeferredReadyList>
+14024b8b5: 45 33 c0                    	xor	r8d, r8d
+14024b8b8: 33 d2                       	xor	edx, edx
+14024b8ba: 33 c9                       	xor	ecx, ecx
+14024b8bc: e8 4f 72 04 00              	call	0x140292b10 <KiDeliverApc>
+14024b8c1: 44 39 3d 58 b4 d7 00        	cmp	dword ptr [rip + 0xd7b458], r15d # 0x140fc6d20 <KiIrqlFlags>
+14024b8c8: 74 0b                       	je	0x14024b8d5 <KeDelayExecutionThread+0x795>
+14024b8ca: 44 0f 20 c1                 	mov	rcx, cr8
+14024b8ce: 33 d2                       	xor	edx, edx
+14024b8d0: e8 33 9d 2a 00              	call	0x1404f5608 <KiLowerIrqlProcessIrqlFlags>
+14024b8d5: 45 0f 22 c7                 	mov	cr8, r15
+14024b8d9: e9 05 fb ff ff              	jmp	0x14024b3e3 <KeDelayExecutionThread+0x2a3>
+14024b8de: e8 ed de 00 00              	call	0x1402597d0 <KeDisableInterrupts>
+14024b8e3: 4c 8b ae f8 38 00 00        	mov	r13, qword ptr [rsi + 0x38f8]
+14024b8ea: 44 0f b6 c8                 	movzx	r9d, al
+14024b8ee: 4d 85 ed                    	test	r13, r13
+14024b8f1: 0f 84 bc 01 00 00           	je	0x14024bab3 <KeDelayExecutionThread+0x973>
+14024b8f7: 4d 8d 45 f8                 	lea	r8, [r13 - 0x8]
+14024b8fb: 49 8b 45 00                 	mov	rax, qword ptr [r13]
+14024b8ff: 4c 89 84 24 b8 00 00 00     	mov	qword ptr [rsp + 0xb8], r8
+14024b907: 4d 39 38                    	cmp	qword ptr [r8], r15
+14024b90a: 0f 85 cd 01 00 00           	jne	0x14024badd <KeDelayExecutionThread+0x99d>
+14024b910: 49 3b c5                    	cmp	rax, r13
+14024b913: 75 7a                       	jne	0x14024b98f <KeDelayExecutionThread+0x84f>
+14024b915: 4c 89 be f8 38 00 00        	mov	qword ptr [rsi + 0x38f8], r15
+14024b91c: 49 8b 40 38                 	mov	rax, qword ptr [r8 + 0x38]
+14024b920: 4d 89 7d 00                 	mov	qword ptr [r13], r15
+14024b924: 48 8b 40 38                 	mov	rax, qword ptr [rax + 0x38]
+14024b928: 49 89 40 18                 	mov	qword ptr [r8 + 0x18], rax
+14024b92c: 45 84 c9                    	test	r9b, r9b
+14024b92f: 0f 85 80 00 00 00           	jne	0x14024b9b5 <KeDelayExecutionThread+0x875>
+14024b935: 4d 8b 48 18                 	mov	r9, qword ptr [r8 + 0x18]
+14024b939: 4d 3b 48 20                 	cmp	r9, qword ptr [r8 + 0x20]
+14024b93d: 0f 84 bb f8 ff ff           	je	0x14024b1fe <KeDelayExecutionThread+0xbe>
+14024b943: 49 8b 40 30                 	mov	rax, qword ptr [r8 + 0x30]
+14024b947: 49 8b 50 28                 	mov	rdx, qword ptr [r8 + 0x28]
+14024b94b: 48 8b 08                    	mov	rcx, qword ptr [rax]
+14024b94e: 48 85 4a 28                 	test	qword ptr [rdx + 0x28], rcx
+14024b952: 0f 84 ae 01 00 00           	je	0x14024bb06 <KeDelayExecutionThread+0x9c6>
+14024b958: e8 73 de 00 00              	call	0x1402597d0 <KeDisableInterrupts>
+14024b95d: 44 0f b6 c0                 	movzx	r8d, al
+14024b961: 4d 39 7d 00                 	cmp	qword ptr [r13], r15
+14024b965: 0f 85 db 00 00 00           	jne	0x14024ba46 <KeDelayExecutionThread+0x906>
+14024b96b: 48 8b 8e f8 38 00 00        	mov	rcx, qword ptr [rsi + 0x38f8]
+14024b972: 48 85 c9                    	test	rcx, rcx
+14024b975: 0f 84 77 01 00 00           	je	0x14024baf2 <KeDelayExecutionThread+0x9b2>
+14024b97b: 48 8b 41 08                 	mov	rax, qword ptr [rcx + 0x8]
+14024b97f: 48 39 08                    	cmp	qword ptr [rax], rcx
+14024b982: 0f 84 af 00 00 00           	je	0x14024ba37 <KeDelayExecutionThread+0x8f7>
+14024b988: b9 03 00 00 00              	mov	ecx, 0x3
+14024b98d: cd 29                       	int	0x29
+14024b98f: 48 89 86 f8 38 00 00        	mov	qword ptr [rsi + 0x38f8], rax
+14024b996: 49 8b 4d 00                 	mov	rcx, qword ptr [r13]
+14024b99a: 49 8b 45 08                 	mov	rax, qword ptr [r13 + 0x8]
+14024b99e: 4c 39 69 08                 	cmp	qword ptr [rcx + 0x8], r13
+14024b9a2: 75 e4                       	jne	0x14024b988 <KeDelayExecutionThread+0x848>
+14024b9a4: 4c 39 28                    	cmp	qword ptr [rax], r13
+14024b9a7: 75 df                       	jne	0x14024b988 <KeDelayExecutionThread+0x848>
+14024b9a9: 48 89 08                    	mov	qword ptr [rax], rcx
+14024b9ac: 48 89 41 08                 	mov	qword ptr [rcx + 0x8], rax
+14024b9b0: e9 67 ff ff ff              	jmp	0x14024b91c <KeDelayExecutionThread+0x7dc>
+14024b9b5: 65 48 8b 0c 25 20 00 00 00  	mov	rcx, qword ptr gs:[0x20]
+14024b9be: 4c 8b 89 b8 8e 00 00        	mov	r9, qword ptr [rcx + 0x8eb8]
+14024b9c5: 4d 85 c9                    	test	r9, r9
+14024b9c8: 75 48                       	jne	0x14024ba12 <KeDelayExecutionThread+0x8d2>
+14024b9ca: fb                          	sti
+14024b9cb: e9 65 ff ff ff              	jmp	0x14024b935 <KeDelayExecutionThread+0x7f5>
+14024b9d0: 44 39 be e0 38 00 00        	cmp	dword ptr [rsi + 0x38e0], r15d
+14024b9d7: 0f 85 2e f8 ff ff           	jne	0x14024b20b <KeDelayExecutionThread+0xcb>
+14024b9dd: e8 ee dd 00 00              	call	0x1402597d0 <KeDisableInterrupts>
+14024b9e2: 44 38 be e5 38 00 00        	cmp	byte ptr [rsi + 0x38e5], r15b
+14024b9e9: 0f 85 40 01 00 00           	jne	0x14024bb2f <KeDelayExecutionThread+0x9ef>
+14024b9ef: 84 c0                       	test	al, al
+14024b9f1: 0f 84 14 f8 ff ff           	je	0x14024b20b <KeDelayExecutionThread+0xcb>
+14024b9f7: 65 48 8b 0c 25 20 00 00 00  	mov	rcx, qword ptr gs:[0x20]
+14024ba00: 4c 8b 81 b8 8e 00 00        	mov	r8, qword ptr [rcx + 0x8eb8]
+14024ba07: 4d 85 c0                    	test	r8, r8
+14024ba0a: 75 7f                       	jne	0x14024ba8b <KeDelayExecutionThread+0x94b>
+14024ba0c: fb                          	sti
+14024ba0d: e9 f9 f7 ff ff              	jmp	0x14024b20b <KeDelayExecutionThread+0xcb>
+14024ba12: 41 0f 0d 09                 	prefetchw	byte ptr [r9]
+14024ba16: 41 8b 01                    	mov	eax, dword ptr [r9]
+14024ba19: 8b d0                       	mov	edx, eax
+14024ba1b: 0f ba f2 15                 	btr	edx, 0x15
+14024ba1f: f0                          	lock
+14024ba20: 41 0f b1 11                 	cmpxchg	dword ptr [r9], edx
+14024ba24: 75 f3                       	jne	0x14024ba19 <KeDelayExecutionThread+0x8d9>
+14024ba26: 0f ba e0 15                 	bt	eax, 0x15
+14024ba2a: 73 9e                       	jae	0x14024b9ca <KeDelayExecutionThread+0x88a>
+14024ba2c: e8 8f 93 05 00              	call	0x1402a4dc0 <KiRemoveSystemWorkPriorityKick>
+14024ba31: 4d 8d 45 f8                 	lea	r8, [r13 - 0x8]
+14024ba35: eb 93                       	jmp	0x14024b9ca <KeDelayExecutionThread+0x88a>
+14024ba37: 49 89 4d 00                 	mov	qword ptr [r13], rcx
+14024ba3b: 49 89 45 08                 	mov	qword ptr [r13 + 0x8], rax
+14024ba3f: 4c 89 28                    	mov	qword ptr [rax], r13
+14024ba42: 4c 89 69 08                 	mov	qword ptr [rcx + 0x8], r13
+14024ba46: 45 84 c0                    	test	r8b, r8b
+14024ba49: 0f 84 af f7 ff ff           	je	0x14024b1fe <KeDelayExecutionThread+0xbe>
+14024ba4f: 65 48 8b 0c 25 20 00 00 00  	mov	rcx, qword ptr gs:[0x20]
+14024ba58: 4c 8b 81 b8 8e 00 00        	mov	r8, qword ptr [rcx + 0x8eb8]
+14024ba5f: 4d 85 c0                    	test	r8, r8
+14024ba62: 75 06                       	jne	0x14024ba6a <KeDelayExecutionThread+0x92a>
+14024ba64: fb                          	sti
+14024ba65: e9 94 f7 ff ff              	jmp	0x14024b1fe <KeDelayExecutionThread+0xbe>
+14024ba6a: 41 0f 0d 08                 	prefetchw	byte ptr [r8]
+14024ba6e: 41 8b 00                    	mov	eax, dword ptr [r8]
+14024ba71: 8b d0                       	mov	edx, eax
+14024ba73: 0f ba f2 15                 	btr	edx, 0x15
+14024ba77: f0                          	lock
+14024ba78: 41 0f b1 10                 	cmpxchg	dword ptr [r8], edx
+14024ba7c: 75 f3                       	jne	0x14024ba71 <KeDelayExecutionThread+0x931>
+14024ba7e: 0f ba e0 15                 	bt	eax, 0x15
+14024ba82: 73 e0                       	jae	0x14024ba64 <KeDelayExecutionThread+0x924>
+14024ba84: e8 37 93 05 00              	call	0x1402a4dc0 <KiRemoveSystemWorkPriorityKick>
+14024ba89: eb d9                       	jmp	0x14024ba64 <KeDelayExecutionThread+0x924>
+14024ba8b: 41 0f 0d 08                 	prefetchw	byte ptr [r8]
+14024ba8f: 41 8b 00                    	mov	eax, dword ptr [r8]
+14024ba92: 8b d0                       	mov	edx, eax
+14024ba94: 0f ba f2 15                 	btr	edx, 0x15
+14024ba98: f0                          	lock
+14024ba99: 41 0f b1 10                 	cmpxchg	dword ptr [r8], edx
+14024ba9d: 75 f3                       	jne	0x14024ba92 <KeDelayExecutionThread+0x952>
+14024ba9f: 0f ba e0 15                 	bt	eax, 0x15
+14024baa3: 0f 83 63 ff ff ff           	jae	0x14024ba0c <KeDelayExecutionThread+0x8cc>
+14024baa9: e8 12 93 05 00              	call	0x1402a4dc0 <KiRemoveSystemWorkPriorityKick>
+14024baae: e9 59 ff ff ff              	jmp	0x14024ba0c <KeDelayExecutionThread+0x8cc>
+14024bab3: 45 84 c9                    	test	r9b, r9b
+14024bab6: 0f 84 42 f7 ff ff           	je	0x14024b1fe <KeDelayExecutionThread+0xbe>
+14024babc: 65 48 8b 0c 25 20 00 00 00  	mov	rcx, qword ptr gs:[0x20]
+14024bac5: 4c 8b 81 b8 8e 00 00        	mov	r8, qword ptr [rcx + 0x8eb8]
+14024bacc: 4d 85 c0                    	test	r8, r8
+14024bacf: 74 93                       	je	0x14024ba64 <KeDelayExecutionThread+0x924>
+14024bad1: 41 0f 0d 08                 	prefetchw	byte ptr [r8]
+14024bad5: 41 8b 00                    	mov	eax, dword ptr [r8]
+14024bad8: e9 7d be 48 00              	jmp	0x1406d795a <??_C@_09POLIELFF@IoFreeIrp@FNODOBFM@+0x6f0a>
+14024badd: 4c 3b e8                    	cmp	r13, rax
+14024bae0: 0f 84 46 fe ff ff           	je	0x14024b92c <KeDelayExecutionThread+0x7ec>
+14024bae6: 48 89 86 f8 38 00 00        	mov	qword ptr [rsi + 0x38f8], rax
+14024baed: e9 3a fe ff ff              	jmp	0x14024b92c <KeDelayExecutionThread+0x7ec>
+14024baf2: 4d 89 6d 08                 	mov	qword ptr [r13 + 0x8], r13
+14024baf6: 4d 89 6d 00                 	mov	qword ptr [r13], r13
+14024bafa: 4c 89 ae f8 38 00 00        	mov	qword ptr [rsi + 0x38f8], r13
+14024bb01: e9 40 ff ff ff              	jmp	0x14024ba46 <KeDelayExecutionThread+0x906>
+14024bb06: 49 8b d1                    	mov	rdx, r9
+14024bb09: 49 8b c8                    	mov	rcx, r8
+14024bb0c: e8 07 6e 37 00              	call	0x1405c2918 <KiSrcuReportQuiescent>
+14024bb11: 85 c0                       	test	eax, eax
+14024bb13: 0f 84 e5 f6 ff ff           	je	0x14024b1fe <KeDelayExecutionThread+0xbe>
+14024bb19: 48 8b 8c 24 b8 00 00 00     	mov	rcx, qword ptr [rsp + 0xb8]
+14024bb21: 48 8b 49 38                 	mov	rcx, qword ptr [rcx + 0x38]
+14024bb25: e8 9a 64 37 00              	call	0x1405c1fc4 <KiSrcuFlushCompleted>
+14024bb2a: e9 cf f6 ff ff              	jmp	0x14024b1fe <KeDelayExecutionThread+0xbe>
+14024bb2f: 44 39 be e0 38 00 00        	cmp	dword ptr [rsi + 0x38e0], r15d
+14024bb36: 0f 85 b3 fe ff ff           	jne	0x14024b9ef <KeDelayExecutionThread+0x8af>
+14024bb3c: 44 88 be e5 38 00 00        	mov	byte ptr [rsi + 0x38e5], r15b
+14024bb43: f0                          	lock
+14024bb44: 44 09 3c 24                 	or	dword ptr [rsp], r15d
+14024bb48: 48 8b 0d 39 54 cc 00        	mov	rcx, qword ptr [rip + 0xcc5439] # 0x140f10f88 <KiRcuState+0x28>
+14024bb4f: 48 89 8e e8 38 00 00        	mov	qword ptr [rsi + 0x38e8], rcx
+14024bb56: e9 94 fe ff ff              	jmp	0x14024b9ef <KeDelayExecutionThread+0x8af>
+14024bb5b: 41 b8 0f 00 00 00           	mov	r8d, 0xf
+14024bb61: e9 5c fc ff ff              	jmp	0x14024b7c2 <KeDelayExecutionThread+0x682>
+14024bb66: cc                          	int3
+14024bb67: cc                          	int3
+14024bb68: cc                          	int3
+14024bb69: cc                          	int3
+14024bb6a: cc                          	int3
+14024bb6b: cc                          	int3
+14024bb6c: cc                          	int3
+14024bb6d: cc                          	int3
+14024bb6e: cc                          	int3
+14024bb6f: cc                          	int3
+
+KiCommitThreadWait: RVA 0x24fbd0..0x250144 (exclusive end)
+14024fbd0: 4c 89 4c 24 20              	mov	qword ptr [rsp + 0x20], r9
+14024fbd5: 55                          	push	rbp
+14024fbd6: 53                          	push	rbx
+14024fbd7: 56                          	push	rsi
+14024fbd8: 57                          	push	rdi
+14024fbd9: 41 54                       	push	r12
+14024fbdb: 41 55                       	push	r13
+14024fbdd: 41 56                       	push	r14
+14024fbdf: 41 57                       	push	r15
+14024fbe1: 48 8b ec                    	mov	rbp, rsp
+14024fbe4: 48 83 ec 58                 	sub	rsp, 0x58
+14024fbe8: 33 c0                       	xor	eax, eax
+14024fbea: 0f 57 c0                    	xorps	xmm0, xmm0
+14024fbed: 21 45 48                    	and	dword ptr [rbp + 0x48], eax
+14024fbf0: 45 8b e0                    	mov	r12d, r8d
+14024fbf3: 45 33 ff                    	xor	r15d, r15d
+14024fbf6: 48 89 45 e8                 	mov	qword ptr [rbp - 0x18], rax
+14024fbfa: 48 8b f2                    	mov	rsi, rdx
+14024fbfd: 48 8b d9                    	mov	rbx, rcx
+14024fc00: 0f 11 45 d8                 	movups	xmmword ptr [rbp - 0x28], xmm0
+14024fc04: 0f 0d 49 70                 	prefetchw	byte ptr [rcx + 0x70]
+14024fc08: 45 85 c0                    	test	r8d, r8d
+14024fc0b: 0f 85 fc 01 00 00           	jne	0x14024fe0d <KiCommitThreadWait+0x23d>
+14024fc11: f7 41 78 00 00 40 00        	test	dword ptr [rcx + 0x78], 0x400000
+14024fc18: 0f 85 6d 03 00 00           	jne	0x14024ff8b <KiCommitThreadWait+0x3bb>
+14024fc1e: 65 48 8b 04 25 20 00 00 00  	mov	rax, qword ptr gs:[0x20]
+14024fc27: 48 89 45 50                 	mov	qword ptr [rbp + 0x50], rax
+14024fc2b: 48 89 b1 d0 00 00 00        	mov	qword ptr [rcx + 0xd0], rsi
+14024fc32: e8 99 7a 1c 00              	call	0x1404176d0 <KiIsKernelStackSwappable>
+14024fc37: 45 33 f6                    	xor	r14d, r14d
+14024fc3a: 44 8b e8                    	mov	r13d, eax
+14024fc3d: 41 8d 7e 01                 	lea	edi, [r14 + 0x1]
+14024fc41: f0                          	lock
+14024fc42: 48 0f ba 6b 40 00           	bts	qword ptr [rbx + 0x40], 0x0
+14024fc48: 73 1d                       	jae	0x14024fc67 <KiCommitThreadWait+0x97>
+14024fc4a: 44 03 f7                    	add	r14d, edi
+14024fc4d: 44 85 35 58 56 d7 00        	test	dword ptr [rip + 0xd75658], r14d # 0x140fc52ac <HvlLongSpinCountMask>
+14024fc54: 0f 84 aa 02 00 00           	je	0x14024ff04 <KiCommitThreadWait+0x334>
+14024fc5a: f3 90                       	pause
+14024fc5c: 48 8b 43 40                 	mov	rax, qword ptr [rbx + 0x40]
+14024fc60: 48 85 c0                    	test	rax, rax
+14024fc63: 74 dc                       	je	0x14024fc41 <KiCommitThreadWait+0x71>
+14024fc65: eb e3                       	jmp	0x14024fc4a <KiCommitThreadWait+0x7a>
+14024fc67: 8a 43 70                    	mov	al, byte ptr [rbx + 0x70]
+14024fc6a: 48 8d bb 00 01 00 00        	lea	rdi, [rbx + 0x100]
+14024fc71: a8 e7                       	test	al, -0x19
+14024fc73: 0f 85 a8 01 00 00           	jne	0x14024fe21 <KiCommitThreadWait+0x251>
+14024fc79: 8b 55 68                    	mov	edx, dword ptr [rbp + 0x68]
+14024fc7c: 24 f9                       	and	al, -0x7
+14024fc7e: be 01 00 00 00              	mov	esi, 0x1
+14024fc83: 45 33 c9                    	xor	r9d, r9d
+14024fc86: 40 0a c6                    	or	al, sil
+14024fc89: 44 8a c6                    	mov	r8b, sil
+14024fc8c: 48 8b cb                    	mov	rcx, rbx
+14024fc8f: 88 43 70                    	mov	byte ptr [rbx + 0x70], al
+14024fc92: e8 d9 23 01 00              	call	0x140262070 <KiPerformWaitDeferredWork>
+14024fc97: 4c 8b 75 50                 	mov	r14, qword ptr [rbp + 0x50]
+14024fc9b: 45 85 ed                    	test	r13d, r13d
+14024fc9e: 0f 85 3f 02 00 00           	jne	0x14024fee3 <KiCommitThreadWait+0x313>
+14024fca4: f7 43 78 00 10 00 00        	test	dword ptr [rbx + 0x78], 0x1000
+14024fcab: 0f 85 ea 03 00 00           	jne	0x14025009b <KiCommitThreadWait+0x4cb>
+14024fcb1: 0f ba 63 74 13              	bt	dword ptr [rbx + 0x74], 0x13
+14024fcb6: 0f 92 c1                    	setb	cl
+14024fcb9: 0f ba 63 78 0e              	bt	dword ptr [rbx + 0x78], 0xe
+14024fcbe: 0f 92 c0                    	setb	al
+14024fcc1: 84 c8                       	test	al, cl
+14024fcc3: 0f 85 2d 03 00 00           	jne	0x14024fff6 <KiCommitThreadWait+0x426>
+14024fcc9: 40 32 f6                    	xor	sil, sil
+14024fccc: 41 83 fc 02                 	cmp	r12d, 0x2
+14024fcd0: 75 3c                       	jne	0x14024fd0e <KiCommitThreadWait+0x13e>
+14024fcd2: 8b 83 b8 03 00 00           	mov	eax, dword ptr [rbx + 0x3b8]
+14024fcd8: 40 38 b3 87 01 00 00        	cmp	byte ptr [rbx + 0x187], sil
+14024fcdf: 74 2d                       	je	0x14024fd0e <KiCommitThreadWait+0x13e>
+14024fce1: 83 bb e4 01 00 00 00        	cmp	dword ptr [rbx + 0x1e4], 0x0
+14024fce8: 75 24                       	jne	0x14024fd0e <KiCommitThreadWait+0x13e>
+14024fcea: 40 38 b3 86 01 00 00        	cmp	byte ptr [rbx + 0x186], sil
+14024fcf1: 75 1b                       	jne	0x14024fd0e <KiCommitThreadWait+0x13e>
+14024fcf3: 4c 8b 6d 60                 	mov	r13, qword ptr [rbp + 0x60]
+14024fcf7: 40 38 b3 c0 00 00 00        	cmp	byte ptr [rbx + 0xc0], sil
+14024fcfe: 75 12                       	jne	0x14024fd12 <KiCommitThreadWait+0x142>
+14024fd00: 41 8d 74 24 ff              	lea	esi, [r12 - 0x1]
+14024fd05: 85 c0                       	test	eax, eax
+14024fd07: 74 09                       	je	0x14024fd12 <KiCommitThreadWait+0x142>
+14024fd09: 4c 03 e8                    	add	r13, rax
+14024fd0c: eb 04                       	jmp	0x14024fd12 <KiCommitThreadWait+0x142>
+14024fd0e: 4c 8b 6d 60                 	mov	r13, qword ptr [rbp + 0x60]
+14024fd12: 80 bb 83 02 00 00 0f        	cmp	byte ptr [rbx + 0x283], 0xf
+14024fd19: 0f 85 29 02 00 00           	jne	0x14024ff48 <KiCommitThreadWait+0x378>
+14024fd1f: 48 c7 43 40 00 00 00 00     	mov	qword ptr [rbx + 0x40], 0x0
+14024fd27: 45 85 ff                    	test	r15d, r15d
+14024fd2a: 0f 85 16 03 00 00           	jne	0x140250046 <KiCommitThreadWait+0x476>
+14024fd30: c6 83 35 02 00 00 00        	mov	byte ptr [rbx + 0x235], 0x0
+14024fd37: 45 85 e4                    	test	r12d, r12d
+14024fd3a: 0f 84 a6 00 00 00           	je	0x14024fde6 <KiCommitThreadWait+0x216>
+14024fd40: 41 83 fc 02                 	cmp	r12d, 0x2
+14024fd44: 0f 85 5c 03 00 00           	jne	0x1402500a6 <KiCommitThreadWait+0x4d6>
+14024fd4a: 48 b8 b0 03 00 00 80 f7 ff ff       	movabs	rax, -0x87ffffffc50
+14024fd54: 48 8b 00                    	mov	rax, qword ptr [rax]
+14024fd57: 48 8b 8b f8 00 00 00        	mov	rcx, qword ptr [rbx + 0xf8]
+14024fd5e: 48 03 c8                    	add	rcx, rax
+14024fd61: 49 03 cd                    	add	rcx, r13
+14024fd64: 48 89 4f 18                 	mov	qword ptr [rdi + 0x18], rcx
+14024fd68: 48 c1 e9 12                 	shr	rcx, 0x12
+14024fd6c: 0f b6 c1                    	movzx	eax, cl
+14024fd6f: 89 45 48                    	mov	dword ptr [rbp + 0x48], eax
+14024fd72: 8b 07                       	mov	eax, dword ptr [rdi]
+14024fd74: 89 45 d8                    	mov	dword ptr [rbp - 0x28], eax
+14024fd77: 8a 45 48                    	mov	al, byte ptr [rbp + 0x48]
+14024fd7a: 80 65 d9 fe                 	and	byte ptr [rbp - 0x27], -0x2
+14024fd7e: 88 45 da                    	mov	byte ptr [rbp - 0x26], al
+14024fd81: 40 84 f6                    	test	sil, sil
+14024fd84: 8b 45 d8                    	mov	eax, dword ptr [rbp - 0x28]
+14024fd87: 41 8d 74 24 ff              	lea	esi, [r12 - 0x1]
+14024fd8c: 89 07                       	mov	dword ptr [rdi], eax
+14024fd8e: 0f 85 e4 01 00 00           	jne	0x14024ff78 <KiCommitThreadWait+0x3a8>
+14024fd94: 83 3d b1 6e d7 00 00        	cmp	dword ptr [rip + 0xd76eb1], 0x0 # 0x140fc6c4c <KiGlobalTimerResolutionRequests>
+14024fd9b: 0f 84 8b 01 00 00           	je	0x14024ff2c <KiCommitThreadWait+0x35c>
+14024fda1: 33 d2                       	xor	edx, edx
+14024fda3: 48 83 64 24 20 00           	and	qword ptr [rsp + 0x20], 0x0
+14024fda9: b8 3a 00 00 00              	mov	eax, 0x3a
+14024fdae: 48 8b cf                    	mov	rcx, rdi
+14024fdb1: 45 33 c0                    	xor	r8d, r8d
+14024fdb4: 66 89 14 08                 	mov	word ptr [rax + rcx], dx
+14024fdb8: 48 8b d7                    	mov	rdx, rdi
+14024fdbb: 44 8b 4d 48                 	mov	r9d, dword ptr [rbp + 0x48]
+14024fdbf: 49 8b ce                    	mov	rcx, r14
+14024fdc2: e8 29 52 02 00              	call	0x140274ff0 <KiInsertTimerTable>
+14024fdc7: 84 c0                       	test	al, al
+14024fdc9: 0f 84 96 01 00 00           	je	0x14024ff65 <KiCommitThreadWait+0x395>
+14024fdcf: f7 05 2f 6d d7 00 00 00 02 00       	test	dword ptr [rip + 0xd76d2f], 0x20000 # 0x140fc6b08 <PerfGlobalGroupMask+0x8>
+14024fdd9: 0f 85 55 02 00 00           	jne	0x140250034 <KiCommitThreadWait+0x464>
+14024fddf: f0                          	lock
+14024fde0: 81 27 7f ff ff ff           	and	dword ptr [rdi], 0xffffff7f
+14024fde6: 4c 8b 45 70                 	mov	r8, qword ptr [rbp + 0x70]
+14024fdea: 49 8b d6                    	mov	rdx, r14
+14024fded: 48 8b cb                    	mov	rcx, rbx
+14024fdf0: e8 0b 92 0b 00              	call	0x140309000 <KiSwapThread>
+14024fdf5: 4c 8b f8                    	mov	r15, rax
+14024fdf8: 49 8b c7                    	mov	rax, r15
+14024fdfb: 48 83 c4 58                 	add	rsp, 0x58
+14024fdff: 41 5f                       	pop	r15
+14024fe01: 41 5e                       	pop	r14
+14024fe03: 41 5d                       	pop	r13
+14024fe05: 41 5c                       	pop	r12
+14024fe07: 5f                          	pop	rdi
+14024fe08: 5e                          	pop	rsi
+14024fe09: 5b                          	pop	rbx
+14024fe0a: 5d                          	pop	rbp
+14024fe0b: c3                          	ret
+14024fe0c: cc                          	int3
+14024fe0d: 0f ba 69 74 09              	bts	dword ptr [rcx + 0x74], 0x9
+14024fe12: 81 89 00 01 00 00 80 00 00 40       	or	dword ptr [rcx + 0x100], 0x40000080
+14024fe1c: e9 f0 fd ff ff              	jmp	0x14024fc11 <KiCommitThreadWait+0x41>
+14024fe21: 41 bd 01 01 00 00           	mov	r13d, 0x101
+14024fe27: a8 07                       	test	al, 0x7
+14024fe29: 0f 84 d6 01 00 00           	je	0x140250005 <KiCommitThreadWait+0x435>
+14024fe2f: 45 8a c7                    	mov	r8b, r15b
+14024fe32: c6 83 84 01 00 00 02        	mov	byte ptr [rbx + 0x184], 0x2
+14024fe39: 80 bb 83 02 00 00 0f        	cmp	byte ptr [rbx + 0x283], 0xf
+14024fe40: 0f 84 11 02 00 00           	je	0x140250057 <KiCommitThreadWait+0x487>
+14024fe46: 4c 89 7b 40                 	mov	qword ptr [rbx + 0x40], r15
+14024fe4a: 45 85 e4                    	test	r12d, r12d
+14024fe4d: 0f 85 8e 02 00 00           	jne	0x1402500e1 <KiCommitThreadWait+0x511>
+14024fe53: 48 8b 4d 70                 	mov	rcx, qword ptr [rbp + 0x70]
+14024fe57: 4c 8b bb c8 00 00 00        	mov	r15, qword ptr [rbx + 0xc8]
+14024fe5e: 48 85 c9                    	test	rcx, rcx
+14024fe61: 0f 85 84 02 00 00           	jne	0x1402500eb <KiCommitThreadWait+0x51b>
+14024fe67: 45 84 c0                    	test	r8b, r8b
+14024fe6a: 0f 85 26 01 00 00           	jne	0x14024ff96 <KiCommitThreadWait+0x3c6>
+14024fe70: 0f b6 83 4b 02 00 00        	movzx	eax, byte ptr [rbx + 0x24b]
+14024fe77: 48 8d 3c 40                 	lea	rdi, [rax + 2*rax]
+14024fe7b: 48 c1 e7 04                 	shl	rdi, 0x4
+14024fe7f: 48 03 fe                    	add	rdi, rsi
+14024fe82: 8a 46 11                    	mov	al, byte ptr [rsi + 0x11]
+14024fe85: 3c 05                       	cmp	al, 0x5
+14024fe87: 72 2f                       	jb	0x14024feb8 <KiCommitThreadWait+0x2e8>
+14024fe89: 48 83 c6 30                 	add	rsi, 0x30
+14024fe8d: 48 3b f7                    	cmp	rsi, rdi
+14024fe90: 75 f0                       	jne	0x14024fe82 <KiCommitThreadWait+0x2b2>
+14024fe92: 48 8b 7d 50                 	mov	rdi, qword ptr [rbp + 0x50]
+14024fe96: 48 83 bf 08 2d 00 00 00     	cmp	qword ptr [rdi + 0x2d08], 0x0
+14024fe9e: 0f 85 89 02 00 00           	jne	0x14025012d <KiCommitThreadWait+0x55d>
+14024fea4: 44 8b 45 68                 	mov	r8d, dword ptr [rbp + 0x68]
+14024fea8: 48 8b d3                    	mov	rdx, rbx
+14024feab: 48 8b cf                    	mov	rcx, rdi
+14024feae: e8 3d 1f 01 00              	call	0x140261df0 <KiExitThreadWait>
+14024feb3: e9 40 ff ff ff              	jmp	0x14024fdf8 <KiCommitThreadWait+0x228>
+14024feb8: 4c 8b 76 20                 	mov	r14, qword ptr [rsi + 0x20]
+14024febc: 49 8b ce                    	mov	rcx, r14
+14024febf: e8 bc 39 04 00              	call	0x140293880 <KiAcquireKobjectLockSafe>
+14024fec4: 80 7e 11 04                 	cmp	byte ptr [rsi + 0x11], 0x4
+14024fec8: 75 30                       	jne	0x14024fefa <KiCommitThreadWait+0x32a>
+14024feca: 48 8b 0e                    	mov	rcx, qword ptr [rsi]
+14024fecd: 48 8b 46 08                 	mov	rax, qword ptr [rsi + 0x8]
+14024fed1: 48 39 71 08                 	cmp	qword ptr [rcx + 0x8], rsi
+14024fed5: 75 05                       	jne	0x14024fedc <KiCommitThreadWait+0x30c>
+14024fed7: 48 39 30                    	cmp	qword ptr [rax], rsi
+14024feda: 74 17                       	je	0x14024fef3 <KiCommitThreadWait+0x323>
+14024fedc: b9 03 00 00 00              	mov	ecx, 0x3
+14024fee1: cd 29                       	int	0x29
+14024fee3: 49 8b d6                    	mov	rdx, r14
+14024fee6: 48 8b cb                    	mov	rcx, rbx
+14024fee9: e8 92 f3 1a 00              	call	0x1403ff280 <KiInsertPrcbWaitEntry>
+14024feee: e9 b1 fd ff ff              	jmp	0x14024fca4 <KiCommitThreadWait+0xd4>
+14024fef3: 48 89 08                    	mov	qword ptr [rax], rcx
+14024fef6: 48 89 41 08                 	mov	qword ptr [rcx + 0x8], rax
+14024fefa: f0                          	lock
+14024fefb: 41 81 26 7f ff ff ff        	and	dword ptr [r14], 0xffffff7f
+14024ff02: eb 85                       	jmp	0x14024fe89 <KiCommitThreadWait+0x2b9>
+14024ff04: 8b 05 ae 6b d7 00           	mov	eax, dword ptr [rip + 0xd76bae] # 0x140fc6ab8 <HvlEnlightenments>
+14024ff0a: a8 40                       	test	al, 0x40
+14024ff0c: 0f 84 48 fd ff ff           	je	0x14024fc5a <KiCommitThreadWait+0x8a>
+14024ff12: e8 d9 b0 06 00              	call	0x1402baff0 <KiCheckVpBackingLongSpinWaitHypercall>
+14024ff17: 84 c0                       	test	al, al
+14024ff19: 0f 84 3b fd ff ff           	je	0x14024fc5a <KiCommitThreadWait+0x8a>
+14024ff1f: 41 8b ce                    	mov	ecx, r14d
+14024ff22: e8 99 b0 06 00              	call	0x1402bafc0 <HvlNotifyLongSpinWait>
+14024ff27: e9 30 fd ff ff              	jmp	0x14024fc5c <KiCommitThreadWait+0x8c>
+14024ff2c: 48 8b 8b 20 02 00 00        	mov	rcx, qword ptr [rbx + 0x220]
+14024ff33: e8 a8 3e 0b 00              	call	0x140303de0 <PsTimerResolutionActive>
+14024ff38: 84 c0                       	test	al, al
+14024ff3a: 0f 85 61 fe ff ff           	jne	0x14024fda1 <KiCommitThreadWait+0x1d1>
+14024ff40: 0f b7 d6                    	movzx	edx, si
+14024ff43: e9 5b fe ff ff              	jmp	0x14024fda3 <KiCommitThreadWait+0x1d3>
+14024ff48: 48 8b 93 e8 00 00 00        	mov	rdx, qword ptr [rbx + 0xe8]
+14024ff4f: 48 85 d2                    	test	rdx, rdx
+14024ff52: 0f 84 c7 fd ff ff           	je	0x14024fd1f <KiCommitThreadWait+0x14f>
+14024ff58: 48 8b cb                    	mov	rcx, rbx
+14024ff5b: e8 80 e8 14 00              	call	0x14039e7e0 <KiActivateWaiterQueueWithThreadLock>
+14024ff60: e9 c2 fd ff ff              	jmp	0x14024fd27 <KiCommitThreadWait+0x157>
+14024ff65: 45 33 c0                    	xor	r8d, r8d
+14024ff68: 48 8b d7                    	mov	rdx, rdi
+14024ff6b: 49 8b ce                    	mov	rcx, r14
+14024ff6e: e8 4d 54 02 00              	call	0x1402753c0 <KiTimerWaitTest>
+14024ff73: e9 6e fe ff ff              	jmp	0x14024fde6 <KiCommitThreadWait+0x216>
+14024ff78: 48 8b 83 20 02 00 00        	mov	rax, qword ptr [rbx + 0x220]
+14024ff7f: f0                          	lock
+14024ff80: 01 b0 00 07 00 00           	add	dword ptr [rax + 0x700], esi
+14024ff86: e9 09 fe ff ff              	jmp	0x14024fd94 <KiCommitThreadWait+0x1c4>
+14024ff8b: 21 81 88 04 00 00           	and	dword ptr [rcx + 0x488], eax
+14024ff91: e9 88 fc ff ff              	jmp	0x14024fc1e <KiCommitThreadWait+0x4e>
+14024ff96: 4c 0f be b3 87 01 00 00     	movsx	r14, byte ptr [rbx + 0x187]
+14024ff9e: 33 ff                       	xor	edi, edi
+14024ffa0: 44 8d 6f 01                 	lea	r13d, [rdi + 0x1]
+14024ffa4: f0                          	lock
+14024ffa5: 48 0f ba 6b 40 00           	bts	qword ptr [rbx + 0x40], 0x0
+14024ffab: 73 1c                       	jae	0x14024ffc9 <KiCommitThreadWait+0x3f9>
+14024ffad: 41 03 fd                    	add	edi, r13d
+14024ffb0: 85 3d f6 52 d7 00           	test	dword ptr [rip + 0xd752f6], edi # 0x140fc52ac <HvlLongSpinCountMask>
+14024ffb6: 0f 84 b8 00 00 00           	je	0x140250074 <KiCommitThreadWait+0x4a4>
+14024ffbc: f3 90                       	pause
+14024ffbe: 48 8b 43 40                 	mov	rax, qword ptr [rbx + 0x40]
+14024ffc2: 48 85 c0                    	test	rax, rax
+14024ffc5: 74 dd                       	je	0x14024ffa4 <KiCommitThreadWait+0x3d4>
+14024ffc7: eb e4                       	jmp	0x14024ffad <KiCommitThreadWait+0x3dd>
+14024ffc9: 41 bd 01 01 00 00           	mov	r13d, 0x101
+14024ffcf: 4d 3b fd                    	cmp	r15, r13
+14024ffd2: 0f 85 39 01 00 00           	jne	0x140250111 <KiCommitThreadWait+0x541>
+14024ffd8: 8b 43 74                    	mov	eax, dword ptr [rbx + 0x74]
+14024ffdb: a8 10                       	test	al, 0x10
+14024ffdd: 0f 85 17 01 00 00           	jne	0x1402500fa <KiCommitThreadWait+0x52a>
+14024ffe3: f0                          	lock
+14024ffe4: 0f ba 73 78 04              	btr	dword ptr [rbx + 0x78], 0x4
+14024ffe9: 48 c7 43 40 00 00 00 00     	mov	qword ptr [rbx + 0x40], 0x0
+14024fff1: e9 7a fe ff ff              	jmp	0x14024fe70 <KiCommitThreadWait+0x2a0>
+14024fff6: f0                          	lock
+14024fff7: 0f ba 6b 78 14              	bts	dword ptr [rbx + 0x78], 0x14
+14024fffc: 44 0f 43 fe                 	cmovae	r15d, esi
+140250000: e9 c4 fc ff ff              	jmp	0x14024fcc9 <KiCommitThreadWait+0xf9>
+140250005: a8 20                       	test	al, 0x20
+140250007: 0f 85 bd 00 00 00           	jne	0x1402500ca <KiCommitThreadWait+0x4fa>
+14025000d: 24 40                       	and	al, 0x40
+14025000f: 41 b8 01 00 00 00           	mov	r8d, 0x1
+140250015: f6 d8                       	neg	al
+140250017: 48 1b c0                    	sbb	rax, rax
+14025001a: 48 83 e0 bf                 	and	rax, -0x41
+14025001e: 49 03 c5                    	add	rax, r13
+140250021: 48 89 83 c8 00 00 00        	mov	qword ptr [rbx + 0xc8], rax
+140250028: 4c 89 bb d0 03 00 00        	mov	qword ptr [rbx + 0x3d0], r15
+14025002f: e9 fe fd ff ff              	jmp	0x14024fe32 <KiCommitThreadWait+0x262>
+140250034: 44 8a c6                    	mov	r8b, sil
+140250037: 33 d2                       	xor	edx, edx
+140250039: 48 8b cf                    	mov	rcx, rdi
+14025003c: e8 b7 16 02 00              	call	0x1402716f8 <KiTraceSetTimer>
+140250041: e9 a0 fd ff ff              	jmp	0x14024fde6 <KiCommitThreadWait+0x216>
+140250046: 48 8b 8b b8 00 00 00        	mov	rcx, qword ptr [rbx + 0xb8]
+14025004d: e8 2e 24 13 00              	call	0x140382480 <KiDecrementProcessStackCount>
+140250052: e9 d9 fc ff ff              	jmp	0x14024fd30 <KiCommitThreadWait+0x160>
+140250057: 48 8b 8b e8 00 00 00        	mov	rcx, qword ptr [rbx + 0xe8]
+14025005e: 48 85 c9                    	test	rcx, rcx
+140250061: 0f 84 df fd ff ff           	je	0x14024fe46 <KiCommitThreadWait+0x276>
+140250067: 48 8b d3                    	mov	rdx, rbx
+14025006a: e8 71 ee 1c 00              	call	0x14041eee0 <KiIncrementConcurrencyCount>
+14025006f: e9 d2 fd ff ff              	jmp	0x14024fe46 <KiCommitThreadWait+0x276>
+140250074: 8b 05 3e 6a d7 00           	mov	eax, dword ptr [rip + 0xd76a3e] # 0x140fc6ab8 <HvlEnlightenments>
+14025007a: a8 40                       	test	al, 0x40
+14025007c: 0f 84 3a ff ff ff           	je	0x14024ffbc <KiCommitThreadWait+0x3ec>
+140250082: e8 69 af 06 00              	call	0x1402baff0 <KiCheckVpBackingLongSpinWaitHypercall>
+140250087: 84 c0                       	test	al, al
+140250089: 0f 84 2d ff ff ff           	je	0x14024ffbc <KiCommitThreadWait+0x3ec>
+14025008f: 8b cf                       	mov	ecx, edi
+140250091: e8 2a af 06 00              	call	0x1402bafc0 <HvlNotifyLongSpinWait>
+140250096: e9 23 ff ff ff              	jmp	0x14024ffbe <KiCommitThreadWait+0x3ee>
+14025009b: f0                          	lock
+14025009c: 0f ba 73 78 0c              	btr	dword ptr [rbx + 0x78], 0xc
+1402500a1: e9 0b fc ff ff              	jmp	0x14024fcb1 <KiCommitThreadWait+0xe1>
+1402500a6: 4c 8d 4d 48                 	lea	r9, [rbp + 0x48]
+1402500aa: 45 33 c0                    	xor	r8d, r8d
+1402500ad: 49 8b d5                    	mov	rdx, r13
+1402500b0: 48 8b cf                    	mov	rcx, rdi
+1402500b3: e8 20 4e 02 00              	call	0x140274ed8 <KiComputeDueTime>
+1402500b8: 85 c0                       	test	eax, eax
+1402500ba: 0f 84 a5 fe ff ff           	je	0x14024ff65 <KiCommitThreadWait+0x395>
+1402500c0: be 01 00 00 00              	mov	esi, 0x1
+1402500c5: e9 ca fc ff ff              	jmp	0x14024fd94 <KiCommitThreadWait+0x1c4>
+1402500ca: 48 c7 83 c8 00 00 00 00 01 00 00    	mov	qword ptr [rbx + 0xc8], 0x100
+1402500d5: 4c 89 bb d0 03 00 00        	mov	qword ptr [rbx + 0x3d0], r15
+1402500dc: e9 4e fd ff ff              	jmp	0x14024fe2f <KiCommitThreadWait+0x25f>
+1402500e1: 0f ba 73 74 09              	btr	dword ptr [rbx + 0x74], 0x9
+1402500e6: e9 68 fd ff ff              	jmp	0x14024fe53 <KiCommitThreadWait+0x283>
+1402500eb: 48 8b 83 d0 03 00 00        	mov	rax, qword ptr [rbx + 0x3d0]
+1402500f2: 48 89 01                    	mov	qword ptr [rcx], rax
+1402500f5: e9 6d fd ff ff              	jmp	0x14024fe67 <KiCommitThreadWait+0x297>
+1402500fa: 41 80 7c 1e 72 00           	cmp	byte ptr [r14 + rbx + 0x72], 0x0
+140250100: 0f 84 44 79 48 00           	je	0x1406d7a4a <??_C@_09POLIELFF@IoFreeIrp@FNODOBFM@+0x6ffa>
+140250106: 41 c6 44 1e 72 00           	mov	byte ptr [r14 + rbx + 0x72], 0x0
+14025010c: e9 d8 fe ff ff              	jmp	0x14024ffe9 <KiCommitThreadWait+0x419>
+140250111: 48 8d 83 a8 00 00 00        	lea	rax, [rbx + 0xa8]
+140250118: 48 39 00                    	cmp	qword ptr [rax], rax
+14025011b: 0f 84 c8 fe ff ff           	je	0x14024ffe9 <KiCommitThreadWait+0x419>
+140250121: 80 8b c2 00 00 00 02        	or	byte ptr [rbx + 0xc2], 0x2
+140250128: e9 bc fe ff ff              	jmp	0x14024ffe9 <KiCommitThreadWait+0x419>
+14025012d: 45 33 c9                    	xor	r9d, r9d
+140250130: 45 33 c0                    	xor	r8d, r8d
+140250133: 48 8b cf                    	mov	rcx, rdi
+140250136: 41 8d 51 01                 	lea	edx, [r9 + 0x1]
+14025013a: e8 71 47 04 00              	call	0x1402948b0 <KiProcessThreadWaitList>
+14025013f: e9 60 fd ff ff              	jmp	0x14024fea4 <KiCommitThreadWait+0x2d4>
+
+PspSetProcessTimerResolutionPolicy: RVA 0x9be2f0..0x9be304 (exclusive end)
+1409be2f0: 48 83 ec 28                 	sub	rsp, 0x28
+1409be2f4: 85 d2                       	test	edx, edx
+1409be2f6: 0f 94 c2                    	sete	dl
+1409be2f9: e8 0e 00 00 00              	call	0x1409be30c <ExUpdateTimerResolutionPolicy>
+1409be2fe: 48 83 c4 28                 	add	rsp, 0x28
+1409be302: c3                          	ret
+1409be303: cc                          	int3
+
+ExUpdateTimerResolutionPolicy: RVA 0x9be30c..0x9be377 (exclusive end)
+1409be30c: 48 83 ec 28                 	sub	rsp, 0x28
+1409be310: 80 3d 4e 6d 60 00 00        	cmp	byte ptr [rip + 0x606d4e], 0x0 # 0x140fc5065 <KeDisableLowQosTimerResolution>
+1409be317: 74 45                       	je	0x1409be35e <ExUpdateTimerResolutionPolicy+0x52>
+1409be319: 44 8b 81 fc 05 00 00        	mov	r8d, dword ptr [rcx + 0x5fc]
+1409be320: 84 d2                       	test	dl, dl
+1409be322: 75 40                       	jne	0x1409be364 <ExUpdateTimerResolutionPolicy+0x58>
+1409be324: 41 0f ba e0 1a              	bt	r8d, 0x1a
+1409be329: 73 33                       	jae	0x1409be35e <ExUpdateTimerResolutionPolicy+0x52>
+1409be32b: f0                          	lock
+1409be32c: 81 a1 fc 05 00 00 ff ff ff fb       	and	dword ptr [rcx + 0x5fc], 0xfbffffff
+1409be336: 8b 81 f4 01 00 00           	mov	eax, dword ptr [rcx + 0x1f4]
+1409be33c: c1 e8 0c                    	shr	eax, 0xc
+1409be33f: a8 01                       	test	al, 0x1
+1409be341: 74 1b                       	je	0x1409be35e <ExUpdateTimerResolutionPolicy+0x52>
+1409be343: e8 f0 c5 af ff              	call	0x1404ba938 <PoTraceSystemTimerResolutionIgnore>
+1409be348: e8 33 00 00 00              	call	0x1409be380 <ExAcquireTimeRefreshLockExclusive>
+1409be34d: 45 33 c0                    	xor	r8d, r8d
+1409be350: 33 d2                       	xor	edx, edx
+1409be352: 33 c9                       	xor	ecx, ecx
+1409be354: e8 77 c2 9c ff              	call	0x14038a5d0 <ExpUpdateTimerResolution>
+1409be359: e8 86 00 00 00              	call	0x1409be3e4 <ExReleaseTimeRefreshLockExclusive>
+1409be35e: 48 83 c4 28                 	add	rsp, 0x28
+1409be362: c3                          	ret
+1409be363: cc                          	int3
+1409be364: b8 00 00 00 04              	mov	eax, 0x4000000
+1409be369: 44 85 c0                    	test	eax, r8d
+1409be36c: 75 f0                       	jne	0x1409be35e <ExUpdateTimerResolutionPolicy+0x52>
+1409be36e: f0                          	lock
+1409be36f: 09 81 fc 05 00 00           	or	dword ptr [rcx + 0x5fc], eax
+1409be375: eb bf                       	jmp	0x1409be336 <ExUpdateTimerResolutionPolicy+0x2a>
+
+ExSetTimerResolution: RVA 0x4a0740..0x4a080a (exclusive end)
+1404a0740: 48 89 5c 24 08              	mov	qword ptr [rsp + 0x8], rbx
+1404a0745: 48 89 74 24 18              	mov	qword ptr [rsp + 0x18], rsi
+1404a074a: 57                          	push	rdi
+1404a074b: 48 83 ec 20                 	sub	rsp, 0x20
+1404a074f: 8a c2                       	mov	al, dl
+1404a0751: 8b d9                       	mov	ebx, ecx
+1404a0753: f6 d8                       	neg	al
+1404a0755: 40 8a f2                    	mov	sil, dl
+1404a0758: ba 45 53 54 52              	mov	edx, 0x52545345
+1404a075d: 1b c9                       	sbb	ecx, ecx
+1404a075f: 45 33 c0                    	xor	r8d, r8d
+1404a0762: 23 cb                       	and	ecx, ebx
+1404a0764: e8 bb bc d9 ff              	call	0x14023c424 <PoTraceSystemTimerResolutionKernel>
+1404a0769: 48 8d 0d 98 e7 a5 00        	lea	rcx, [rip + 0xa5e798]   # 0x140efef08 <ExpKernelResolutionLock>
+1404a0770: e8 eb 98 da ff              	call	0x14024a060 <KeAcquireSpinLockRaiseToDpc>
+1404a0775: 8b 3d 71 64 b2 00           	mov	edi, dword ptr [rip + 0xb26471] # 0x140fc6bec <KeNonHrTimeIncrement>
+1404a077b: 33 d2                       	xor	edx, edx
+1404a077d: 88 44 24 38                 	mov	byte ptr [rsp + 0x38], al
+1404a0781: 44 8a c0                    	mov	r8b, al
+1404a0784: 40 84 f6                    	test	sil, sil
+1404a0787: 75 2c                       	jne	0x1404a07b5 <ExSetTimerResolution+0x75>
+1404a0789: 8b 0d 8d e7 a5 00           	mov	ecx, dword ptr [rip + 0xa5e78d] # 0x140efef1c <ExpKernelResolutionCount>
+1404a078f: 85 c9                       	test	ecx, ecx
+1404a0791: 75 3f                       	jne	0x1404a07d2 <ExSetTimerResolution+0x92>
+1404a0793: 41 8a d0                    	mov	dl, r8b
+1404a0796: 48 8d 0d 6b e7 a5 00        	lea	rcx, [rip + 0xa5e76b]   # 0x140efef08 <ExpKernelResolutionLock>
+1404a079d: e8 2e b5 ee ff              	call	0x14038bcd0 <KeReleaseSpinLock>
+1404a07a2: 48 8b 5c 24 30              	mov	rbx, qword ptr [rsp + 0x30]
+1404a07a7: 8b c7                       	mov	eax, edi
+1404a07a9: 48 8b 74 24 40              	mov	rsi, qword ptr [rsp + 0x40]
+1404a07ae: 48 83 c4 20                 	add	rsp, 0x20
+1404a07b2: 5f                          	pop	rdi
+1404a07b3: c3                          	ret
+1404a07b4: cc                          	int3
+1404a07b5: 8b 05 61 e7 a5 00           	mov	eax, dword ptr [rip + 0xa5e761] # 0x140efef1c <ExpKernelResolutionCount>
+1404a07bb: ff c0                       	inc	eax
+1404a07bd: 89 05 59 e7 a5 00           	mov	dword ptr [rip + 0xa5e759], eax # 0x140efef1c <ExpKernelResolutionCount>
+1404a07c3: 83 f8 01                    	cmp	eax, 0x1
+1404a07c6: 75 38                       	jne	0x1404a0800 <ExSetTimerResolution+0xc0>
+1404a07c8: 89 1d 1e 64 b2 00           	mov	dword ptr [rip + 0xb2641e], ebx # 0x140fc6bec <KeNonHrTimeIncrement>
+1404a07ce: 8b d3                       	mov	edx, ebx
+1404a07d0: eb 17                       	jmp	0x1404a07e9 <ExSetTimerResolution+0xa9>
+1404a07d2: 83 c1 ff                    	add	ecx, -0x1
+1404a07d5: 89 0d 41 e7 a5 00           	mov	dword ptr [rip + 0xa5e741], ecx # 0x140efef1c <ExpKernelResolutionCount>
+1404a07db: 75 b6                       	jne	0x1404a0793 <ExSetTimerResolution+0x53>
+1404a07dd: 8b 05 bd 62 b2 00           	mov	eax, dword ptr [rip + 0xb262bd] # 0x140fc6aa0 <KeMaximumIncrement>
+1404a07e3: 89 05 03 64 b2 00           	mov	dword ptr [rip + 0xb26403], eax # 0x140fc6bec <KeNonHrTimeIncrement>
+1404a07e9: 4c 8d 44 24 38              	lea	r8, [rsp + 0x38]
+1404a07ee: 89 15 24 e7 a5 00           	mov	dword ptr [rip + 0xa5e724], edx # 0x140efef18 <ExpKernelRequestedTimerResolution>
+1404a07f4: 40 8a ce                    	mov	cl, sil
+1404a07f7: e8 d4 9d ee ff              	call	0x14038a5d0 <ExpUpdateTimerResolution>
+1404a07fc: 8b f8                       	mov	edi, eax
+1404a07fe: eb a2                       	jmp	0x1404a07a2 <ExSetTimerResolution+0x62>
+1404a0800: 3b 1d 12 e7 a5 00           	cmp	ebx, dword ptr [rip + 0xa5e712] # 0x140efef18 <ExpKernelRequestedTimerResolution>
+1404a0806: 73 8b                       	jae	0x1404a0793 <ExSetTimerResolution+0x53>
+1404a0808: eb be                       	jmp	0x1404a07c8 <ExSetTimerResolution+0x88>
+
+ExCleanTimerResolutionRequest: RVA 0x4b2c68..0x4b2d1d (exclusive end)
+1404b2c68: 48 89 5c 24 10              	mov	qword ptr [rsp + 0x10], rbx
+1404b2c6d: 57                          	push	rdi
+1404b2c6e: 48 83 ec 20                 	sub	rsp, 0x20
+1404b2c72: 83 64 24 30 00              	and	dword ptr [rsp + 0x30], 0x0
+1404b2c77: 65 48 8b 04 25 88 01 00 00  	mov	rax, qword ptr gs:[0x188]
+1404b2c80: 48 8b 98 b8 00 00 00        	mov	rbx, qword ptr [rax + 0xb8]
+1404b2c87: f7 83 f4 01 00 00 00 10 00 00       	test	dword ptr [rbx + 0x1f4], 0x1000
+1404b2c91: 75 73                       	jne	0x1404b2d06 <ExCleanTimerResolutionRequest+0x9e>
+1404b2c93: e8 e8 b6 50 00              	call	0x1409be380 <ExAcquireTimeRefreshLockExclusive>
+1404b2c98: 48 8d 0d 69 c2 a4 00        	lea	rcx, [rip + 0xa4c269]   # 0x140efef08 <ExpKernelResolutionLock>
+1404b2c9f: e8 bc 73 d9 ff              	call	0x14024a060 <KeAcquireSpinLockRaiseToDpc>
+1404b2ca4: 48 8d 93 a0 05 00 00        	lea	rdx, [rbx + 0x5a0]
+1404b2cab: 4c 8b 0a                    	mov	r9, qword ptr [rdx]
+1404b2cae: 49 39 51 08                 	cmp	qword ptr [r9 + 0x8], rdx
+1404b2cb2: 75 09                       	jne	0x1404b2cbd <ExCleanTimerResolutionRequest+0x55>
+1404b2cb4: 4c 8b 42 08                 	mov	r8, qword ptr [rdx + 0x8]
+1404b2cb8: 49 39 10                    	cmp	qword ptr [r8], rdx
+1404b2cbb: 74 07                       	je	0x1404b2cc4 <ExCleanTimerResolutionRequest+0x5c>
+1404b2cbd: b9 03 00 00 00              	mov	ecx, 0x3
+1404b2cc2: cd 29                       	int	0x29
+1404b2cc4: 4d 89 08                    	mov	qword ptr [r8], r9
+1404b2cc7: 48 8d 0d 3a c2 a4 00        	lea	rcx, [rip + 0xa4c23a]   # 0x140efef08 <ExpKernelResolutionLock>
+1404b2cce: 8a d0                       	mov	dl, al
+1404b2cd0: 4d 89 41 08                 	mov	qword ptr [r9 + 0x8], r8
+1404b2cd4: e8 f7 8f ed ff              	call	0x14038bcd0 <KeReleaseSpinLock>
+1404b2cd9: 48 8b bb b0 05 00 00        	mov	rdi, qword ptr [rbx + 0x5b0]
+1404b2ce0: 48 83 a3 b0 05 00 00 00     	and	qword ptr [rbx + 0x5b0], 0x0
+1404b2ce8: e8 f7 b6 50 00              	call	0x1409be3e4 <ExReleaseTimeRefreshLockExclusive>
+1404b2ced: 48 85 ff                    	test	rdi, rdi
+1404b2cf0: 74 08                       	je	0x1404b2cfa <ExCleanTimerResolutionRequest+0x92>
+1404b2cf2: 48 8b cf                    	mov	rcx, rdi
+1404b2cf5: e8 6e a3 5f 00              	call	0x140aad068 <PoDiagFreeUsermodeStack>
+1404b2cfa: 48 8b 5c 24 38              	mov	rbx, qword ptr [rsp + 0x38]
+1404b2cff: 48 83 c4 20                 	add	rsp, 0x20
+1404b2d03: 5f                          	pop	rdi
+1404b2d04: c3                          	ret
+1404b2d05: cc                          	int3
+1404b2d06: 8b 0d 94 3d b1 00           	mov	ecx, dword ptr [rip + 0xb13d94] # 0x140fc6aa0 <KeMaximumIncrement>
+1404b2d0c: 4c 8d 44 24 30              	lea	r8, [rsp + 0x30]
+1404b2d11: 33 d2                       	xor	edx, edx
+1404b2d13: e8 38 cc 1f 00              	call	0x1406af950 <ZwSetTimerResolution>
+1404b2d18: e9 76 ff ff ff              	jmp	0x1404b2c93 <ExCleanTimerResolutionRequest+0x2b>
+

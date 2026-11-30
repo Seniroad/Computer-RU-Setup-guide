@@ -1,0 +1,572 @@
+Memory Compression - kernel instruction excerpts and public PDB fields
+ntoskrnl.exe 10.0.26100.9549, x64
+SHA-256: ca0c17444fdd7b8a090c30fd28dc3f3caa2493472538f11a92542981c086a13b
+Preferred ImageBase: 0x140000000
+PDB GUID: 0B343933-8F40-DDCD-568A-30E465A9576B, Age 1
+Addresses below are preferred image VAs, not live kernel addresses.
+Instruction excerpts cover selected branches; cold fragments and other branches may be outside each range.
+
+SmStoreCompressBuffer - hot body, including format 0
+  00000001402A9FD0: 4C 8B DC           mov         r11,rsp
+  00000001402A9FD3: 49 89 5B 10        mov         qword ptr [r11+10h],rbx
+  00000001402A9FD7: 55                 push        rbp
+  00000001402A9FD8: 56                 push        rsi
+  00000001402A9FD9: 57                 push        rdi
+  00000001402A9FDA: 41 54              push        r12
+  00000001402A9FDC: 41 55              push        r13
+  00000001402A9FDE: 41 56              push        r14
+  00000001402A9FE0: 41 57              push        r15
+  00000001402A9FE2: 48 83 EC 70        sub         rsp,70h
+  00000001402A9FE6: 33 FF              xor         edi,edi
+  00000001402A9FE8: 4D 8B F0           mov         r14,r8
+  00000001402A9FEB: 48 8B EA           mov         rbp,rdx
+  00000001402A9FEE: 4C 8D 05 0B 60 D5  lea         r8,[0000000140000000h]
+                    FF
+  00000001402A9FF5: 41 8B C6           mov         eax,r14d
+  00000001402A9FF8: 41 BD 00 10 00 00  mov         r13d,1000h
+  00000001402A9FFE: 25 FF 0F 00 00     and         eax,0FFFh
+  00000001402AA003: 4D 8B E1           mov         r12,r9
+  00000001402AA006: 44 8B C9           mov         r9d,ecx
+  00000001402AA009: 41 8B D5           mov         edx,r13d
+  00000001402AA00C: 2B D0              sub         edx,eax
+  00000001402AA00E: 8B DF              mov         ebx,edi
+  00000001402AA010: 44 8B FF           mov         r15d,edi
+  00000001402AA013: 43 0F B7 B4 48 50  movzx       esi,word ptr [r8+r9*2+0000000000011D50h]
+                    1D 01 00
+  00000001402AA01C: 85 C9              test        ecx,ecx
+  00000001402AA01E: 0F 85 25 01 00 00  jne         00000001402AA149
+  00000001402AA024: B9 FF 00 00 00     mov         ecx,0FFh
+  00000001402AA029: 0F B7 C6           movzx       eax,si
+  00000001402AA02C: 66 23 C1           and         ax,cx
+  00000001402AA02F: 8D 4F 02           lea         ecx,[rdi+2]
+  00000001402AA032: 66 3B C1           cmp         ax,cx
+  00000001402AA035: 72 7A              jb          00000001402AA0B1
+  00000001402AA037: 66 83 F8 08        cmp         ax,8
+  00000001402AA03B: 0F 87 FE 00 00 00  ja          00000001402AA13F
+  00000001402AA041: B9 00 FF 00 00     mov         ecx,0FF00h
+  00000001402AA046: 0F B7 C0           movzx       eax,ax
+  00000001402AA049: 66 23 F1           and         si,cx
+  00000001402AA04C: 4D 89 63 90        mov         qword ptr [r11-70h],r12
+  00000001402AA050: 48 8D 0D 39 1F 00  lea         rcx,[00000001402ABF90h]
+                    00
+  00000001402AA057: 4D 8B CE           mov         r9,r14
+  00000001402AA05A: 49 8B 84 C0 60 13  mov         rax,qword ptr [r8+rax*8+0000000000001360h]
+                    00 00
+  00000001402AA062: 45 8B C5           mov         r8d,r13d
+  00000001402AA065: 48 3B C1           cmp         rax,rcx
+  00000001402AA068: 75 4E              jne         00000001402AA0B8
+  00000001402AA06A: 48 8B 84 24 D8 00  mov         rax,qword ptr [rsp+00000000000000D8h]
+                    00 00
+  00000001402AA072: 0F B7 CE           movzx       ecx,si
+  00000001402AA075: 49 89 43 88        mov         qword ptr [r11-78h],rax
+  00000001402AA079: 45 89 6B 80        mov         dword ptr [r11-80h],r13d
+  00000001402AA07D: 89 54 24 20        mov         dword ptr [rsp+20h],edx
+  00000001402AA081: 48 8B D5           mov         rdx,rbp
+  00000001402AA084: E8 07 1F 00 00     call        00000001402ABF90
+  00000001402AA089: 8B D8              mov         ebx,eax
+  00000001402AA08B: EB 09              jmp         00000001402AA096
+  00000001402AA08D: 45 85 FF           test        r15d,r15d
+  00000001402AA090: 0F 85 08 01 00 00  jne         00000001402AA19E
+  00000001402AA096: 8B C3              mov         eax,ebx
+  00000001402AA098: 48 8B 9C 24 B8 00  mov         rbx,qword ptr [rsp+00000000000000B8h]
+                    00 00
+  00000001402AA0A0: 48 83 C4 70        add         rsp,70h
+  00000001402AA0A4: 41 5F              pop         r15
+  00000001402AA0A6: 41 5E              pop         r14
+  00000001402AA0A8: 41 5D              pop         r13
+  00000001402AA0AA: 41 5C              pop         r12
+  00000001402AA0AC: 5F                 pop         rdi
+  00000001402AA0AD: 5E                 pop         rsi
+  00000001402AA0AE: 5D                 pop         rbp
+  00000001402AA0AF: C3                 ret
+  00000001402AA0B0: CC                 int         3
+  00000001402AA0B1: BB 0D 00 00 C0     mov         ebx,0C000000Dh
+  00000001402AA0B6: EB DE              jmp         00000001402AA096
+  00000001402AA0B8: 48 8D 0D 21 A8 8C  lea         rcx,[0000000140B748E0h]
+                    00
+  00000001402AA0BF: 48 3B C1           cmp         rax,rcx
+  00000001402AA0C2: 75 23              jne         00000001402AA0E7
+  00000001402AA0C4: 48 8B 84 24 D8 00  mov         rax,qword ptr [rsp+00000000000000D8h]
+                    00 00
+  00000001402AA0CC: 0F B7 CE           movzx       ecx,si
+  00000001402AA0CF: 48 89 44 24 30     mov         qword ptr [rsp+30h],rax
+  00000001402AA0D4: 44 89 6C 24 28     mov         dword ptr [rsp+28h],r13d
+  00000001402AA0D9: 89 54 24 20        mov         dword ptr [rsp+20h],edx
+  00000001402AA0DD: 48 8B D5           mov         rdx,rbp
+  00000001402AA0E0: E8 FB A7 8C 00     call        0000000140B748E0
+  00000001402AA0E5: EB A2              jmp         00000001402AA089
+  00000001402AA0E7: 48 8D 0D A2 34 00  lea         rcx,[00000001402AD590h]
+                    00
+  00000001402AA0EE: 48 3B C1           cmp         rax,rcx
+  00000001402AA0F1: 75 26              jne         00000001402AA119
+  00000001402AA0F3: 48 8B 84 24 D8 00  mov         rax,qword ptr [rsp+00000000000000D8h]
+                    00 00
+  00000001402AA0FB: 0F B7 CE           movzx       ecx,si
+  00000001402AA0FE: 48 89 44 24 30     mov         qword ptr [rsp+30h],rax
+  00000001402AA103: 44 89 6C 24 28     mov         dword ptr [rsp+28h],r13d
+  00000001402AA108: 89 54 24 20        mov         dword ptr [rsp+20h],edx
+  00000001402AA10C: 48 8B D5           mov         rdx,rbp
+  00000001402AA10F: E8 7C 34 00 00     call        00000001402AD590
+  00000001402AA114: E9 70 FF FF FF     jmp         00000001402AA089
+  00000001402AA119: 48 8B 8C 24 D8 00  mov         rcx,qword ptr [rsp+00000000000000D8h]
+                    00 00
+  00000001402AA121: 48 89 4C 24 30     mov         qword ptr [rsp+30h],rcx
+  00000001402AA126: 0F B7 CE           movzx       ecx,si
+  00000001402AA129: 44 89 6C 24 28     mov         dword ptr [rsp+28h],r13d
+  00000001402AA12E: 89 54 24 20        mov         dword ptr [rsp+20h],edx
+  00000001402AA132: 48 8B D5           mov         rdx,rbp
+  00000001402AA135: E8 B6 F9 40 00     call        00000001406B9AF0
+  00000001402AA13A: E9 4A FF FF FF     jmp         00000001402AA089
+  00000001402AA13F: BB 5F 02 00 C0     mov         ebx,0C000025Fh
+  00000001402AA144: E9 4D FF FF FF     jmp         00000001402AA096
+  00000001402AA149: B9 02 00 00 00     mov         ecx,2
+  00000001402AA14E: 44 8B D7           mov         r10d,edi
+  00000001402AA151: 44 3B C9           cmp         r9d,ecx
+  00000001402AA154: 41 BB 00 08 00 00  mov         r11d,800h
+  00000001402AA15A: 41 0F 94 C2        sete        r10b
+  00000001402AA15E: 41 FF C2           inc         r10d
+  00000001402AA161: 44 89 54 24 50     mov         dword ptr [rsp+50h],r10d
+  00000001402AA166: 42 8D 04 55 FE FF  lea         eax,[r10*2+FFFFFFFFFFFFFFFEh]
+                    FF FF
+  00000001402AA16E: 2B D0              sub         edx,eax
+  00000001402AA170: 44 8B C2           mov         r8d,edx
+  00000001402AA173: 41 D1 E8           shr         r8d,1
+  00000001402AA176: 44 3B C9           cmp         r9d,ecx
+  00000001402AA179: 44 0F 45 C2        cmovne      r8d,edx
+  00000001402AA17D: 45 0F 45 DD        cmovne      r11d,r13d
+  00000001402AA181: 8B D0              mov         edx,eax
+  00000001402AA183: 44 8B EF           mov         r13d,edi
+  00000001402AA186: 49 03 D6           add         rdx,r14
+  00000001402AA189: 44 89 84 24 C0 00  mov         dword ptr [rsp+00000000000000C0h],r8d
+                    00 00
+  00000001402AA191: 44 89 9C 24 B0 00  mov         dword ptr [rsp+00000000000000B0h],r11d
+                    00 00
+  00000001402AA199: E9 DC 01 43 00     jmp         00000001406DA37A
+  00000001402AA19E: 48 8D 74 24 60     lea         rsi,[rsp+60h]
+  00000001402AA1A3: E9 B0 02 43 00     jmp         00000001406DA458
+
+SmStoreDecompressBuffer - format 0 and result-size validation
+  00000001403B28A0: 4C 8B DC           mov         r11,rsp
+  00000001403B28A3: 4D 89 4B 20        mov         qword ptr [r11+20h],r9
+  00000001403B28A7: 45 89 43 18        mov         dword ptr [r11+18h],r8d
+  00000001403B28AB: 53                 push        rbx
+  00000001403B28AC: 56                 push        rsi
+  00000001403B28AD: 57                 push        rdi
+  00000001403B28AE: 41 54              push        r12
+  00000001403B28B0: 41 55              push        r13
+  00000001403B28B2: 41 56              push        r14
+  00000001403B28B4: 41 57              push        r15
+  00000001403B28B6: 48 81 EC C0 00 00  sub         rsp,0C0h
+                    00
+  00000001403B28BD: 4D 8B D1           mov         r10,r9
+  00000001403B28C0: 4C 8B FA           mov         r15,rdx
+  00000001403B28C3: 44 8B B4 24 20 01  mov         r14d,dword ptr [rsp+0000000000000120h]
+                    00 00
+  00000001403B28CB: 33 DB              xor         ebx,ebx
+  00000001403B28CD: 41 89 5B 18        mov         dword ptr [r11+18h],ebx
+  00000001403B28D1: 0F 57 C0           xorps       xmm0,xmm0
+  00000001403B28D4: 0F 11 44 24 58     movups      xmmword ptr [rsp+58h],xmm0
+  00000001403B28D9: 0F 11 44 24 68     movups      xmmword ptr [rsp+68h],xmm0
+  00000001403B28DE: 0F 11 44 24 78     movups      xmmword ptr [rsp+78h],xmm0
+  00000001403B28E3: 48 8B 81 90 1D 00  mov         rax,qword ptr [rcx+0000000000001D90h]
+                    00
+  00000001403B28EA: 4C 8B A8 E0 07 00  mov         r13,qword ptr [rax+00000000000007E0h]
+                    00
+  00000001403B28F1: 4D 89 6B 98        mov         qword ptr [r11-68h],r13
+  00000001403B28F5: 4C 89 6C 24 58     mov         qword ptr [rsp+58h],r13
+  00000001403B28FA: 8B 81 C0 12 00 00  mov         eax,dword ptr [rcx+00000000000012C0h]
+  00000001403B2900: 41 89 43 88        mov         dword ptr [r11-78h],eax
+  00000001403B2904: 85 C0              test        eax,eax
+  00000001403B2906: 0F 85 24 33 33 00  jne         00000001406E5C30
+  00000001403B290C: 48 8B 84 24 28 01  mov         rax,qword ptr [rsp+0000000000000128h]
+                    00 00
+  00000001403B2914: 48 89 44 24 30     mov         qword ptr [rsp+30h],rax
+  00000001403B2919: 49 8D 43 18        lea         rax,[r11+18h]
+  00000001403B291D: 48 89 44 24 28     mov         qword ptr [rsp+28h],rax
+  00000001403B2922: 89 5C 24 20        mov         dword ptr [rsp+20h],ebx
+  00000001403B2926: 45 8B CE           mov         r9d,r14d
+  00000001403B2929: 4D 8B C2           mov         r8,r10
+  00000001403B292C: BA 00 10 00 00     mov         edx,1000h
+  00000001403B2931: 49 8B CF           mov         rcx,r15
+  00000001403B2934: E8 17 01 00 00     call        00000001403B2A50
+  00000001403B2939: 8B F8              mov         edi,eax
+  00000001403B293B: 85 C0              test        eax,eax
+  00000001403B293D: 78 0D              js          00000001403B294C
+  00000001403B293F: 81 BC 24 10 01 00  cmp         dword ptr [rsp+0000000000000110h],1000h
+                    00 00 10 00 00
+  00000001403B294A: 75 22              jne         00000001403B296E
+  00000001403B294C: BE 01 00 00 00     mov         esi,1
+  00000001403B2951: 48 39 5C 24 60     cmp         qword ptr [rsp+60h],rbx
+  00000001403B2956: 75 1D              jne         00000001403B2975
+  00000001403B2958: 8B C7              mov         eax,edi
+  00000001403B295A: 48 81 C4 C0 00 00  add         rsp,0C0h
+                    00
+  00000001403B2961: 41 5F              pop         r15
+  00000001403B2963: 41 5E              pop         r14
+  00000001403B2965: 41 5D              pop         r13
+  00000001403B2967: 41 5C              pop         r12
+  00000001403B2969: 5F                 pop         rdi
+  00000001403B296A: 5E                 pop         rsi
+  00000001403B296B: 5B                 pop         rbx
+  00000001403B296C: C3                 ret
+  00000001403B296D: CC                 int         3
+  00000001403B296E: BF 02 01 00 C0     mov         edi,0C0000102h
+  00000001403B2973: EB D7              jmp         00000001403B294C
+  00000001403B2975: 39 5C 24 7C        cmp         dword ptr [rsp+7Ch],ebx
+  00000001403B2979: 0F 87 0D 37 33 00  ja          00000001406E608C
+  00000001403B297F: E9 31 37 33 00     jmp         00000001406E60B5
+
+StDmSinglePageCopy - length-based decompress/copy branch
+  00000001402C3BC0: 41 81 FF 00 10 00  cmp         r15d,1000h
+                    00
+  00000001402C3BC7: 0F 83 DB 00 00 00  jae         00000001402C3CA8
+  00000001402C3BCD: 4C 8D 6B 08        lea         r13,[rbx+8]
+  00000001402C3BD1: 4C 89 6C 24 30     mov         qword ptr [rsp+30h],r13
+  00000001402C3BD6: 48 8B 84 24 98 00  mov         rax,qword ptr [rsp+0000000000000098h]
+                    00 00
+  00000001402C3BDE: 48 89 44 24 28     mov         qword ptr [rsp+28h],rax
+  00000001402C3BE3: 44 89 7C 24 20     mov         dword ptr [rsp+20h],r15d
+  00000001402C3BE8: 4C 8B CE           mov         r9,rsi
+  00000001402C3BEB: 49 8B D4           mov         rdx,r12
+  00000001402C3BEE: 49 8B 8E 20 03 00  mov         rcx,qword ptr [r14+0000000000000320h]
+                    00
+  00000001402C3BF5: E8 A6 EC 0E 00     call        00000001403B28A0
+  00000001402C3BFA: 89 44 24 40        mov         dword ptr [rsp+40h],eax
+  00000001402C3BFE: 8B 44 24 40        mov         eax,dword ptr [rsp+40h]
+  00000001402C3C02: 3D 94 01 00 C0     cmp         eax,0C0000194h
+  00000001402C3C07: 75 0D              jne         00000001402C3C16
+  00000001402C3C09: C7 44 24 40 10 01  mov         dword ptr [rsp+40h],0C0000110h
+                    00 C0
+  00000001402C3C11: E9 A5 00 00 00     jmp         00000001402C3CBB
+  00000001402C3C16: 8B 44 24 40        mov         eax,dword ptr [rsp+40h]
+  00000001402C3C1A: 3D 03 01 00 00     cmp         eax,103h
+  00000001402C3C1F: 75 59              jne         00000001402C3C7A
+  00000001402C3C21: 4C 3B E7           cmp         r12,rdi
+  00000001402C3C24: 0F 84 91 00 00 00  je          00000001402C3CBB
+  00000001402C3C2A: 41 F7 86 08 03 00  test        dword ptr [r14+0000000000000308h],200000h
+                    00 00 00 20 00
+  00000001402C3C35: 74 06              je          00000001402C3C3D
+  00000001402C3C37: 41 83 C9 FF        or          r9d,0FFFFFFFFh
+  00000001402C3C3B: EB 04              jmp         00000001402C3C41
+  00000001402C3C3D: 44 8B 4B 10        mov         r9d,dword ptr [rbx+10h]
+  00000001402C3C41: 44 89 8C 24 A8 00  mov         dword ptr [rsp+00000000000000A8h],r9d
+                    00 00
+  00000001402C3C49: 45 33 C0           xor         r8d,r8d
+  00000001402C3C4C: 49 8B 55 00        mov         rdx,qword ptr [r13]
+  00000001402C3C50: 49 8B 8E 20 03 00  mov         rcx,qword ptr [r14+0000000000000320h]
+                    00
+  00000001402C3C57: E8 68 78 21 00     call        00000001404DB4C4
+  00000001402C3C5C: 89 44 24 40        mov         dword ptr [rsp+40h],eax
+  00000001402C3C60: 49 83 65 00 00     and         qword ptr [r13],0
+  00000001402C3C65: 8B 44 24 40        mov         eax,dword ptr [rsp+40h]
+  00000001402C3C69: 3D 40 02 00 C0     cmp         eax,0C0000240h
+  00000001402C3C6E: 75 0A              jne         00000001402C3C7A
+  00000001402C3C70: 49 C7 45 00 02 00  mov         qword ptr [r13],2
+                    00 00
+  00000001402C3C78: EB 41              jmp         00000001402C3CBB
+  00000001402C3C7A: 8B 44 24 40        mov         eax,dword ptr [rsp+40h]
+  00000001402C3C7E: 85 C0              test        eax,eax
+  00000001402C3C80: 78 10              js          00000001402C3C92
+  00000001402C3C82: 4C 3B E7           cmp         r12,rdi
+  00000001402C3C85: 74 2F              je          00000001402C3CB6
+  00000001402C3C87: 41 B8 00 10 00 00  mov         r8d,1000h
+  00000001402C3C8D: 49 8B D4           mov         rdx,r12
+  00000001402C3C90: EB 1C              jmp         00000001402C3CAE
+  00000001402C3C92: C7 44 24 40 E0 04  mov         dword ptr [rsp+40h],0C00004E0h
+                    00 C0
+  00000001402C3C9A: 8B 43 14           mov         eax,dword ptr [rbx+14h]
+  00000001402C3C9D: 83 E0 F7           and         eax,0FFFFFFF7h
+  00000001402C3CA0: 83 C8 04           or          eax,4
+  00000001402C3CA3: 89 43 14           mov         dword ptr [rbx+14h],eax
+  00000001402C3CA6: EB 13              jmp         00000001402C3CBB
+  00000001402C3CA8: 4D 8B C7           mov         r8,r15
+  00000001402C3CAB: 48 8B D6           mov         rdx,rsi
+  00000001402C3CAE: 48 8B CF           mov         rcx,rdi
+  00000001402C3CB1: E8 8A 1C 40 00     call        00000001406C5940
+
+MiStoreUpdateMemoryConditions
+  00000001402F8A9C: 48 89 5C 24 18     mov         qword ptr [rsp+18h],rbx
+  00000001402F8AA1: 55                 push        rbp
+  00000001402F8AA2: 56                 push        rsi
+  00000001402F8AA3: 57                 push        rdi
+  00000001402F8AA4: 41 54              push        r12
+  00000001402F8AA6: 41 55              push        r13
+  00000001402F8AA8: 41 56              push        r14
+  00000001402F8AAA: 41 57              push        r15
+  00000001402F8AAC: 48 83 EC 20        sub         rsp,20h
+  00000001402F8AB0: 4C 8D B1 A8 06 00  lea         r14,[rcx+00000000000006A8h]
+                    00
+  00000001402F8AB7: 48 8B F9           mov         rdi,rcx
+  00000001402F8ABA: 49 8B CE           mov         rcx,r14
+  00000001402F8ABD: E8 BE 17 F9 FF     call        000000014028A280
+  00000001402F8AC2: 33 DB              xor         ebx,ebx
+  00000001402F8AC4: 44 8A E8           mov         r13b,al
+  00000001402F8AC7: 39 9F 4C 05 00 00  cmp         dword ptr [rdi+000000000000054Ch],ebx
+  00000001402F8ACD: 0F 85 05 01 00 00  jne         00000001402F8BD8
+  00000001402F8AD3: 48 8B B7 00 49 00  mov         rsi,qword ptr [rdi+0000000000004900h]
+                    00
+  00000001402F8ADA: 48 8B CF           mov         rcx,rdi
+  00000001402F8ADD: E8 02 03 00 00     call        00000001402F8DE4
+  00000001402F8AE2: 8B C8              mov         ecx,eax
+  00000001402F8AE4: 89 44 24 68        mov         dword ptr [rsp+68h],eax
+  00000001402F8AE8: 8B C3              mov         eax,ebx
+  00000001402F8AEA: 85 C9              test        ecx,ecx
+  00000001402F8AEC: 0F 94 C0           sete        al
+  00000001402F8AEF: 89 44 24 60        mov         dword ptr [rsp+60h],eax
+  00000001402F8AF3: 8D 43 01           lea         eax,[rbx+1]
+  00000001402F8AF6: 48 81 FE A0 00 00  cmp         rsi,0A0h
+                    00
+  00000001402F8AFD: 0F 82 00 01 00 00  jb          00000001402F8C03
+  00000001402F8B03: 44 8B FB           mov         r15d,ebx
+  00000001402F8B06: 48 81 FE 20 04 00  cmp         rsi,420h
+                    00
+  00000001402F8B0D: 0F 82 32 01 00 00  jb          00000001402F8C45
+  00000001402F8B13: 8D 53 06           lea         edx,[rbx+6]
+  00000001402F8B16: 48 8B CF           mov         rcx,rdi
+  00000001402F8B19: 8D 6B 08           lea         ebp,[rbx+8]
+  00000001402F8B1C: E8 7F 03 00 00     call        00000001402F8EA0
+  00000001402F8B21: 48 8B 8F C0 44 00  mov         rcx,qword ptr [rdi+00000000000044C0h]
+                    00
+  00000001402F8B28: 48 8B 91 40 01 00  mov         rdx,qword ptr [rcx+0000000000000140h]
+                    00
+  00000001402F8B2F: 48 8D 0C 52        lea         rcx,[rdx+rdx*2]
+  00000001402F8B33: 48 3B C1           cmp         rax,rcx
+  00000001402F8B36: 0F 82 BD 00 00 00  jb          00000001402F8BF9
+  00000001402F8B3C: 48 8B 8F A0 4C 00  mov         rcx,qword ptr [rdi+0000000000004CA0h]
+                    00
+  00000001402F8B43: 48 8D 90 00 20 00  lea         rdx,[rax+0000000000002000h]
+                    00
+  00000001402F8B4A: 48 3B CA           cmp         rcx,rdx
+  00000001402F8B4D: 0F 83 FE 00 00 00  jae         00000001402F8C51
+  00000001402F8B53: 8D 73 04           lea         esi,[rbx+4]
+  00000001402F8B56: 4C 8B A7 28 05 00  mov         r12,qword ptr [rdi+0000000000000528h]
+                    00
+  00000001402F8B5D: 33 D2              xor         edx,edx
+  00000001402F8B5F: 49 8B CC           mov         rcx,r12
+  00000001402F8B62: E8 39 01 00 00     call        00000001402F8CA0
+  00000001402F8B67: 84 C0              test        al,al
+  00000001402F8B69: B8 01 00 00 00     mov         eax,1
+  00000001402F8B6E: 75 09              jne         00000001402F8B79
+  00000001402F8B70: 41 0F BE 84 24 33  movsx       eax,byte ptr [r12+0000000000000233h]
+                    02 00 00
+  00000001402F8B79: 3B C5              cmp         eax,ebp
+  00000001402F8B7B: 0F 85 E6 00 00 00  jne         00000001402F8C67
+  00000001402F8B81: 45 85 FF           test        r15d,r15d
+  00000001402F8B84: 0F 85 F0 00 00 00  jne         00000001402F8C7A
+  00000001402F8B8A: 48 8B 87 B8 00 00  mov         rax,qword ptr [rdi+00000000000000B8h]
+                    00
+  00000001402F8B91: 44 8B 44 24 60     mov         r8d,dword ptr [rsp+60h]
+  00000001402F8B96: 48 8B 48 18        mov         rcx,qword ptr [rax+18h]
+  00000001402F8B9A: 0F B6 81 98 08 00  movzx       eax,byte ptr [rcx+0000000000000898h]
+                    00
+  00000001402F8BA1: 3B C6              cmp         eax,esi
+  00000001402F8BA3: 75 10              jne         00000001402F8BB5
+  00000001402F8BA5: 85 F6              test        esi,esi
+  00000001402F8BA7: 74 0C              je          00000001402F8BB5
+  00000001402F8BA9: 0F B6 81 99 08 00  movzx       eax,byte ptr [rcx+0000000000000899h]
+                    00
+  00000001402F8BB0: 41 3B C0           cmp         eax,r8d
+  00000001402F8BB3: 74 23              je          00000001402F8BD8
+  00000001402F8BB5: 39 5C 24 68        cmp         dword ptr [rsp+68h],ebx
+  00000001402F8BB9: 40 88 B1 98 08 00  mov         byte ptr [rcx+0000000000000898h],sil
+                    00
+  00000001402F8BC0: 0F 94 C0           sete        al
+  00000001402F8BC3: 88 81 99 08 00 00  mov         byte ptr [rcx+0000000000000899h],al
+  00000001402F8BC9: F0 09 1C 24        lock or     dword ptr [rsp],ebx
+  00000001402F8BCD: 8B D6              mov         edx,esi
+  00000001402F8BCF: E8 EC EC FF FF     call        00000001402F78C0
+  00000001402F8BD4: 85 F6              test        esi,esi
+  00000001402F8BD6: 74 3A              je          00000001402F8C12
+  00000001402F8BD8: 41 8A D5           mov         dl,r13b
+  00000001402F8BDB: 49 8B CE           mov         rcx,r14
+  00000001402F8BDE: E8 CD 12 F9 FF     call        0000000140289EB0
+  00000001402F8BE3: 48 8B 5C 24 70     mov         rbx,qword ptr [rsp+70h]
+  00000001402F8BE8: 48 83 C4 20        add         rsp,20h
+  00000001402F8BEC: 41 5F              pop         r15
+  00000001402F8BEE: 41 5E              pop         r14
+  00000001402F8BF0: 41 5D              pop         r13
+  00000001402F8BF2: 41 5C              pop         r12
+  00000001402F8BF4: 5F                 pop         rdi
+  00000001402F8BF5: 5E                 pop         rsi
+  00000001402F8BF6: 5D                 pop         rbp
+  00000001402F8BF7: C3                 ret
+  00000001402F8BF8: CC                 int         3
+  00000001402F8BF9: BE 02 00 00 00     mov         esi,2
+  00000001402F8BFE: E9 53 FF FF FF     jmp         00000001402F8B56
+  00000001402F8C03: 8B F3              mov         esi,ebx
+  00000001402F8C05: BD 12 00 00 00     mov         ebp,12h
+  00000001402F8C0A: 44 8B F8           mov         r15d,eax
+  00000001402F8C0D: E9 44 FF FF FF     jmp         00000001402F8B56
+  00000001402F8C12: 48 8B 87 B8 00 00  mov         rax,qword ptr [rdi+00000000000000B8h]
+                    00
+  00000001402F8C19: 48 8B 78 18        mov         rdi,qword ptr [rax+18h]
+  00000001402F8C1D: 39 9F D4 07 00 00  cmp         dword ptr [rdi+00000000000007D4h],ebx
+  00000001402F8C23: 76 B3              jbe         00000001402F8BD8
+  00000001402F8C25: 8B CB              mov         ecx,ebx
+  00000001402F8C27: 33 D2              xor         edx,edx
+  00000001402F8C29: 48 C1 E1 04        shl         rcx,4
+  00000001402F8C2D: 48 03 8F 10 05 00  add         rcx,qword ptr [rdi+0000000000000510h]
+                    00
+  00000001402F8C34: E8 C3 B8 17 00     call        00000001404744FC
+  00000001402F8C39: FF C3              inc         ebx
+  00000001402F8C3B: 3B 9F D4 07 00 00  cmp         ebx,dword ptr [rdi+00000000000007D4h]
+  00000001402F8C41: 72 E2              jb          00000001402F8C25
+  00000001402F8C43: EB 93              jmp         00000001402F8BD8
+  00000001402F8C45: 8B F0              mov         esi,eax
+  00000001402F8C47: BD 12 00 00 00     mov         ebp,12h
+  00000001402F8C4C: E9 05 FF FF FF     jmp         00000001402F8B56
+  00000001402F8C51: 48 03 C2           add         rax,rdx
+  00000001402F8C54: BE 02 00 00 00     mov         esi,2
+  00000001402F8C59: 48 3B C8           cmp         rcx,rax
+  00000001402F8C5C: 1B C0              sbb         eax,eax
+  00000001402F8C5E: F7 D8              neg         eax
+  00000001402F8C60: 03 F0              add         esi,eax
+  00000001402F8C62: E9 EF FE FF FF     jmp         00000001402F8B56
+  00000001402F8C67: 48 8B 8F 28 05 00  mov         rcx,qword ptr [rdi+0000000000000528h]
+                    00
+  00000001402F8C6E: 8B D5              mov         edx,ebp
+  00000001402F8C70: E8 4B 38 0A 00     call        000000014039C4C0
+  00000001402F8C75: E9 07 FF FF FF     jmp         00000001402F8B81
+  00000001402F8C7A: 48 8D 8F 30 05 00  lea         rcx,[rdi+0000000000000530h]
+                    00
+  00000001402F8C81: 45 33 C0           xor         r8d,r8d
+  00000001402F8C84: 33 D2              xor         edx,edx
+  00000001402F8C86: E8 E5 21 FF FF     call        00000001402EAE70
+  00000001402F8C8B: E9 FA FE FF FF     jmp         00000001402F8B8A
+
+MiStoreWriteModifiedPages - selected calls and immediate context
+  00000001403269E5: 4C 8D 45 87        lea         r8,[rbp-79h]
+  00000001403269E9: 8B D3              mov         edx,ebx
+  00000001403269EB: 49 8B CE           mov         rcx,r14
+  00000001403269EE: E8 F5 0A 00 00     call        00000001403274E8
+  00000001403269F3: 45 33 DB           xor         r11d,r11d
+  00000001403269F6: 85 C0              test        eax,eax
+  0000000140326A73: 44 0F 22 C6        mov         cr8,rsi
+  0000000140326A77: 49 8B CF           mov         rcx,r15
+  0000000140326A7A: 40 B6 11           mov         sil,11h
+  0000000140326A7D: E8 BE 23 13 00     call        0000000140458E40
+  0000000140326A82: 45 33 DB           xor         r11d,r11d
+  0000000140326A85: 48 8B D0           mov         rdx,rax
+  0000000140326C91: 0F 84 75 01 00 00  je          0000000140326E0C
+  0000000140326C97: 49 8B 8F B8 00 00  mov         rcx,qword ptr [r15+00000000000000B8h]
+                    00
+  0000000140326C9E: E8 21 07 FD FF     call        00000001402F73C4
+  0000000140326CA3: 83 64 24 30 00     and         dword ptr [rsp+30h],0
+  0000000140326CA8: 45 0F 20 C4        mov         r12,cr8
+
+MiIssueHardFaultIo - call to SmPageRead and immediate context
+  000000014037840E: 48 8B 0C C1        mov         rcx,qword ptr [rcx+rax*8]
+  0000000140378412: 48 8B 89 B8 00 00  mov         rcx,qword ptr [rcx+00000000000000B8h]
+                    00
+  0000000140378419: E8 E2 F8 F7 FF     call        00000001402F7D00
+  000000014037841E: 8B D8              mov         ebx,eax
+  0000000140378420: 85 C0              test        eax,eax
+
+SmStDirectReadIssue - call to StDmPageRetrieve and immediate context
+  00000001402450A0: 4D 8B C2           mov         r8,r10
+  00000001402450A3: 49 8B D3           mov         rdx,r11
+  00000001402450A6: 48 8D 4B 50        lea         rcx,[rbx+50h]
+  00000001402450AA: E8 51 40 1E 00     call        0000000140429100
+  00000001402450AF: 44 8B E8           mov         r13d,eax
+  00000001402450B2: 48 8D BB 28 1A 00  lea         rdi,[rbx+0000000000001A28h]
+
+_MI_PARTITION - PDB field list
+Types (TPI Stream)                     
+============================================================
+  Showing 1 records.
+   0x215E | LF_FIELDLIST [size = 348]
+            - LF_MEMBER [name = `Core`, Type = 0x2151, offset = 0, attrs = public]
+            - LF_MEMBER [name = `Modwriter`, Type = 0x2152, offset = 480, attrs = public]
+            - LF_MEMBER [name = `Store`, Type = 0x2153, offset = 1200, attrs = public]
+            - LF_MEMBER [name = `Segments`, Type = 0x2154, offset = 1728, attrs = public]
+            - LF_MEMBER [name = `PageLists`, Type = 0x2155, offset = 2880, attrs = public]
+            - LF_MEMBER [name = `Commit`, Type = 0x2156, offset = 16832, attrs = public]
+            - LF_MEMBER [name = `Zeroing`, Type = 0x2157, offset = 16912, attrs = public]
+            - LF_MEMBER [name = `PageCombine`, Type = 0x2158, offset = 16984, attrs = public]
+            - LF_MEMBER [name = `AccessLog`, Type = 0x2159, offset = 17408, attrs = public]
+            - LF_MEMBER [name = `WorkingSetControl`, Type = 0x0603 (void*), offset = 17600, attrs = public]
+            - LF_MEMBER [name = `WorkingSetExpansionHead`, Type = 0x215A, offset = 17608, attrs = public]
+            - LF_MEMBER [name = `SpecialPurposeMemory`, Type = 0x215B, offset = 17624, attrs = public]
+            - LF_MEMBER [name = `Slabs`, Type = 0x215C, offset = 17728, attrs = public]
+            - LF_MEMBER [name = `LastPeriodicTelemetryLogTime`, Type = 0x0023 (unsigned __int64), offset = 18432, attrs = public]
+            - LF_MEMBER [name = `Vp`, Type = 0x215D, offset = 18496, attrs = public]
+
+_MI_PARTITION_STORES - PDB field list
+Types (TPI Stream)                     
+============================================================
+  Showing 1 records.
+   0x2E02 | LF_FIELDLIST [size = 888]
+            - LF_MEMBER [name = `WriteAllStoreSwapPages`, Type = 0x2DFF, offset = 0, attrs = public]
+            - LF_MEMBER [name = `VirtualPageFileNumber`, Type = 0x1033, offset = 4, attrs = public]
+            - LF_MEMBER [name = `ReadClusterSizeMax`, Type = 0x0022 (unsigned long), offset = 8, attrs = public]
+            - LF_MEMBER [name = `MaximumPagefileSize`, Type = 0x0022 (unsigned long), offset = 12, attrs = public]
+            - LF_MEMBER [name = `EvictFlushRequestCount`, Type = 0x0022 (unsigned long), offset = 16, attrs = public]
+            - LF_MEMBER [name = `ModifiedWriteDisableCount`, Type = 0x0022 (unsigned long), offset = 20, attrs = public]
+            - LF_MEMBER [name = `WriteIssueFailures`, Type = 0x0022 (unsigned long), offset = 24, attrs = public]
+            - LF_MEMBER [name = `WritesOutstanding`, Type = 0x0022 (unsigned long), offset = 28, attrs = public]
+            - LF_MEMBER [name = `VirtualPagefileMaximumIncreaseFailed`, Type = 0x0022 (unsigned long), offset = 32, attrs = public]
+            - LF_MEMBER [name = `VirtualPagefileIncreaseRetryTimer`, Type = 0x1B55, offset = 40, attrs = public]
+            - LF_MEMBER [name = `RundownWrites`, Type = 0x10DA, offset = 104, attrs = public]
+            - LF_MEMBER [name = `EvictFlushLock`, Type = 0x101B, offset = 112, attrs = public]
+            - LF_MEMBER [name = `EvictionThread`, Type = 0x1106, offset = 120, attrs = public]
+            - LF_MEMBER [name = `EvictEvent`, Type = 0x10D5, offset = 128, attrs = public]
+            - LF_MEMBER [name = `EvictThreadExitEvent`, Type = 0x10D5, offset = 152, attrs = public]
+            - LF_MEMBER [name = `WriteSupportSListHead`, Type = 0x1A9C, offset = 176, attrs = public]
+            - LF_MEMBER [name = `EvictFlushCompleteEvent`, Type = 0x10D5, offset = 192, attrs = public]
+            - LF_MEMBER [name = `WriteIssueFailedBitmap`, Type = 0x10B4, offset = 216, attrs = public]
+            - LF_MEMBER [name = `WritePageInformation`, Type = 0x2E01, offset = 224, attrs = public]
+            - LF_MEMBER [name = `AffinityEx`, Type = 0x12DF, offset = 232, attrs = public]
+            - LF_MEMBER [name = `StoreProcess`, Type = 0x10F6, offset = 496, attrs = public]
+            - LF_MEMBER [name = `MemoryConditionsLock`, Type = 0x101B, offset = 504, attrs = public]
+            - LF_MEMBER [name = `DeleteStoredPages`, Type = 0x1247, offset = 508, attrs = public]
+            - LF_MEMBER [name = `DiscardPoisonedPages`, Type = 0x1248, offset = 508, attrs = public]
+            - LF_MEMBER [name = `Spare`, Type = 0x1395, offset = 508, attrs = public]
+            - LF_MEMBER [name = `AvoidTrimmingStoreProcess`, Type = 0x0022 (unsigned long), offset = 512, attrs = public]
+            - LF_MEMBER [name = `DiscardedPoisonedPages`, Type = 0x0022 (unsigned long), offset = 516, attrs = public]
+            - LF_MEMBER [name = `LastDiscardedPage`, Type = 0x0023 (unsigned __int64), offset = 520, attrs = public]
+
+_MI_VISIBLE_PARTITION - PDB field list
+Types (TPI Stream)                     
+============================================================
+  Showing 1 records.
+   0x30A6 | LF_FIELDLIST [size = 880]
+            - LF_MEMBER [name = `LowestPhysicalPage`, Type = 0x0023 (unsigned __int64), offset = 0, attrs = public]
+            - LF_MEMBER [name = `HighestPhysicalPage`, Type = 0x0023 (unsigned __int64), offset = 8, attrs = public]
+            - LF_MEMBER [name = `NumberOfPhysicalPages`, Type = 0x0023 (unsigned __int64), offset = 16, attrs = public]
+            - LF_MEMBER [name = `NumberOfPagingFiles`, Type = 0x1033, offset = 24, attrs = public]
+            - LF_MEMBER [name = `SystemCacheInitialized`, Type = 0x0020 (unsigned char), offset = 28, attrs = public]
+            - LF_MEMBER [name = `PagingFile`, Type = 0x30A1, offset = 32, attrs = public]
+            - LF_MEMBER [name = `AvailablePages`, Type = 0x105E, offset = 192, attrs = public]
+            - LF_MEMBER [name = `ResidentAvailablePages`, Type = 0x105E, offset = 256, attrs = public]
+            - LF_MEMBER [name = `PartitionWs`, Type = 0x30A3, offset = 320, attrs = public]
+            - LF_MEMBER [name = `TotalCommittedPages`, Type = 0x105E, offset = 768, attrs = public]
+            - LF_MEMBER [name = `TotalCommittedPagesExposed`, Type = 0x105E, offset = 832, attrs = public]
+            - LF_MEMBER [name = `ModifiedPageListHead`, Type = 0x207A, offset = 896, attrs = public]
+            - LF_MEMBER [name = `ModifiedNoWritePageListHead`, Type = 0x207A, offset = 1024, attrs = public]
+            - LF_MEMBER [name = `TotalCommitLimit`, Type = 0x105E, offset = 1112, attrs = public]
+            - LF_MEMBER [name = `TotalPagesForPagingFile`, Type = 0x0023 (unsigned __int64), offset = 1120, attrs = public]
+            - LF_MEMBER [name = `VadPhysicalPages`, Type = 0x0023 (unsigned __int64), offset = 1128, attrs = public]
+            - LF_MEMBER [name = `ProcessLockedFilePages`, Type = 0x0023 (unsigned __int64), offset = 1136, attrs = public]
+            - LF_MEMBER [name = `SharedCommit`, Type = 0x105E, offset = 1144, attrs = public]
+            - LF_MEMBER [name = `MdlPagesAllocated`, Type = 0x105E, offset = 1152, attrs = public]
+            - LF_MEMBER [name = `ContiguousPagesAllocated`, Type = 0x105E, offset = 1160, attrs = public]
+            - LF_MEMBER [name = `SlabAllocatorPages`, Type = 0x0023 (unsigned __int64), offset = 1168, attrs = public]
+            - LF_MEMBER [name = `SlabAllocatorPagesUncharged`, Type = 0x0023 (unsigned __int64), offset = 1176, attrs = public]
+            - LF_MEMBER [name = `BootSlabPages`, Type = 0x0023 (unsigned __int64), offset = 1184, attrs = public]
+            - LF_MEMBER [name = `SecureKernelPagesFromNonChargedSlabs`, Type = 0x0023 (unsigned __int64), offset = 1192, attrs = public]
+            - LF_MEMBER [name = `ChargeCommitmentFailures`, Type = 0x1A1C, offset = 1200, attrs = public]
+            - LF_MEMBER [name = `PageFileTraceIndex`, Type = 0x101B, offset = 1216, attrs = public]
+            - LF_MEMBER [name = `PageFileTraces`, Type = 0x30A5, offset = 1224, attrs = public]
+
+Selected resolved call targets
+0x1402ABF90 RtlCompressBufferLz4
+0x1403B2A50 RtlDecompressBufferLz4
+0x1403B28A0 SmStoreDecompressBuffer
+0x1402F73C4 SmPageWrite
+0x1402F7D00 SmPageRead
+0x1402F78C0 SMKM_STORE_MGR<SM_TRAITS>::SmUpdateMemoryConditions
+0x140429100 ST_STORE<SM_TRAITS>::StDmPageRetrieve
+
+Store-to-RTL format table at RVA 0x11D50 (first three uint16 entries): 6, 7, 7
+Store index 0 selects RTL format 6 and the LZ4 functions in the shown branches.
+STATUS_FILE_CORRUPT_ERROR = 0xC0000102 (Windows SDK ntstatus.h).
